@@ -166,7 +166,7 @@ public class AuctionResultUI : MonoBehaviour
 
         //結果を取り出して、売上の合計をお金に足す
         if (AuctionManager.Instance != null) AuctionManager.Instance.TakeResults();
-        if (MonayManager.Instance != null) MonayManager.Instance.AddMonay(totalPrice);
+        if (MonayManager.Instance != null) MonayManager.Instance.AddMonay(StallManager.ApplyAuctionBoost(totalPrice));
         PlaySE(receiveSE);
 
         //手紙を閉じて、カーソルを隠して、プレイヤーを動かせるように戻す

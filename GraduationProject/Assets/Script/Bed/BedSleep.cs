@@ -187,6 +187,9 @@ public class BedSleep : MonoBehaviour
         if (clock != null) clock.StartNewDay();
         if (DayManager.Instance != null) DayManager.Instance.NextDay();
 
+        //新しい日になったので、屋台が来るかをランダムに決める
+        StallManager.RollForNewDay();
+
         //前の日に出品したお宝を売って、結果を作る（ポストで受け取る）
         if (AuctionManager.Instance != null) AuctionManager.Instance.ResolveAuctions();
 

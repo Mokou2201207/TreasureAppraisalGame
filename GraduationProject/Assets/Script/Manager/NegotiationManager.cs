@@ -252,6 +252,9 @@ public class NegotiationManager : MonoBehaviour
             rate = Mathf.Pow(k, failureCurvePower) * 100f;
         }
 
+        // 交渉のお香を使っていたら、失敗率を下げる
+        if (rate > 0f && StallManager.NegotiationBoostCount > 0) rate -= StallManager.NegotiationBoostPercent;
+
         // お店の評価で少しだけ上下する（評価が低いと上がり、高いと下がる）
         if (rate > 0f && ReputationManager.Instance != null) rate += ReputationManager.Instance.NegotiationOffset;
 
@@ -406,6 +409,8 @@ public class NegotiationManager : MonoBehaviour
 
         float failureRate = CalculateFailureRate();
         bool isSuccess = UnityEngine.Random.Range(0f, 100f) >= failureRate;
+        // 交渉1回ぶんのお香の効果を使い切る
+        StallManager.ConsumeNegotiationBoost();
 
         // 買い取りの成功・失敗で、お店の評価を変える
         if (ReputationManager.Instance != null) ReputationManager.Instance.OnPurchase(isSuccess);
