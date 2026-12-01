@@ -87,6 +87,17 @@ public class KeyHintUI : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null) return "None";
         Ray ray = new Ray(cam.transform.position, cam.transform.forward);
+        // 店員さんは専用レイヤー（Shopkeeper）で見分ける。手前にあるカウンターなどに隠れていても対象にする
+        int shopkeeperLayer = LayerMask.NameToLayer("Shopkeeper");
+        foreach (RaycastHit shopHit in Physics.RaycastAll(ray, GetLookDistance()))
+        {
+            if (shopkeeperLayer >= 0 && shopHit.collider.gameObject.layer == shopkeeperLayer)
+            {
+                target = shopHit.collider.gameObject;
+                return "Shopkeeper";
+            }
+        }
+
         if (!Physics.Raycast(ray, out RaycastHit hit, GetLookDistance())) return "None";
 
         // PlayerLookと同じく、列の先頭で止まっているお客さんだけを対象にする
@@ -323,6 +334,9 @@ public class KeyHintUI : MonoBehaviour
             case "Negotiating":
                 AddRow("ボタンで値段を決める", leftClickIcon);
                 AddRow("鑑定に戻る", rightClickIcon);
+                break;
+            case "Shopkeeper":
+                AddRow("商品を見る", rightClickIcon);
                 break;
             case "Customer":
                 AddRow("お宝を見せてもらう", leftClickIcon);
