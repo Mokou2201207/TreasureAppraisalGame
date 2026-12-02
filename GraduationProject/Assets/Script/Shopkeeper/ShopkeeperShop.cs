@@ -1,0 +1,199 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// 店員さんを左クリックしたら、Shop UI を開く
+/// UI の表示・非表示は、Inspector の「Open Shop」「Close Shop」に接続して使う
+/// 閉じるは CloseShop()（ボタンや Escape）
+/// Shop Group に CanvasGroup を入れると、ふわっと出る・消える動きになる
+/// </summary>
+public class ShopkeeperShop : MonoBehaviour
+{
+    [Header("クリックできる距離（m）")]
+    [SerializeField] private float clickDistance = 3f;
+
+    [Header("Shop UI を開いたときに呼ばれる（UIを表示する物を接続）")]
+    public UnityEvent onOpenShop;
+
+    [Header("Shop UI を閉じたときに呼ばれる（UIを非表示にする物を接続）")]
+    public UnityEvent onCloseShop;
+
+    [Header("ふわっと出す演出（Shop UI のルートに付けた CanvasGroup・任意）")]
+    [SerializeField] private CanvasGroup shopGroup;
+    [Header("演出の時間（秒）")]
+    [SerializeField] private float fadeTime = 0.2f;
+    [Header("出るときの最初の大きさ（1 が普通の大きさ）")]
+    [SerializeField] private float startScale = 0.92f;
+
+    // Shopを開いているかどうか
+    public static bool IsShopOpenNow { get; private set; }
+
+    // Escで閉じた同じフレームは、設定画面（ESC）を開かないようにする
+    public static bool BlockEscape { get; private set; }
+
+    private int shopkeeperLayer = -1;
+    private Coroutine fadeRoutine;
+
+    private void Start()
+    {
+        shopkeeperLayer = LayerMask.NameToLayer("Shopkeeper");
+    }
+
+    private void Update()
+    {
+        // 開いている間は、Escape で閉じる
+        if (IsShopOpenNow)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                CloseShop();
+                BlockEscape = true;
+            }
+            return;
+        }
+
+        if (!Input.GetMouseButtonDown(0)) return;
+        if (!CanOpen()) return;
+        if (!ClickedShopkeeper()) return;
+
+        OpenShop();
+    }
+
+    private void LateUpdate()
+    {
+        // 同じフレームの処理が終わったら、ESCのブロックを外す
+        BlockEscape = false;
+    }
+
+    private void OnDestroy()
+    {
+        IsShopOpenNow = false;
+    }
+
+    /// <summary>
+    /// クロスヘアの先に、店員さん（Shopkeeperレイヤー）があるか
+    /// </summary>
+    private bool ClickedShopkeeper()
+    {
+        Camera cam = Camera.main;
+        if (cam == null || shopkeeperLayer < 0) return false;
+
+        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
+        foreach (RaycastHit hit in Physics.RaycastAll(ray, clickDistance))
+        {
+            if (hit.collider.gameObject.layer == shopkeeperLayer) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// ほかの操作中（鑑定・交渉・図鑑・掲示板・インベントリ）は開かない
+    /// </summary>
+    private bool CanOpen()
+    {
+        if (InspectionManager.Instance != null && InspectionManager.Instance.IsInspecting) return false;
+        if (NegotiationManager.Instance != null && NegotiationManager.Instance.IsNegotiating) return false;
+        if (TreasureBookUI.IsBookOpenNow) return false;
+        if (AuctionBoardUI.Instance != null && AuctionBoardUI.Instance.IsOpen) return false;
+        if (AuctionResultUI.Instance != null && AuctionResultUI.Instance.IsOpen) return false;
+
+        InventoryUI inventory = FindObjectOfType<InventoryUI>();
+        if (inventory != null && inventory.IsOpen) return false;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Shop を開く（カーソルを出して、プレイヤーの操作と視点を止める）
+    /// </summary>
+    public void OpenShop()
+    {
+        if (IsShopOpenNow) return;
+
+        IsShopOpenNow = true;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        SetPlayerControl(false);
+
+        onOpenShop?.Invoke();
+        StartFade(true);
+    }
+
+    /// <summary>
+    /// Shop を閉じる（カーソルを戻して、プレイヤーの操作と視点を戻す）
+    /// </summary>
+    public void CloseShop()
+    {
+        if (!IsShopOpenNow) return;
+
+        IsShopOpenNow = false;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        SetPlayerControl(true);
+
+        if (shopGroup != null)
+        {
+            // 演出のあとで、UIを非表示にする
+            StartFade(false);
+        }
+        else
+        {
+            onCloseShop?.Invoke();
+        }
+    }
+
+    private void StartFade(bool show)
+    {
+        if (shopGroup == null) return;
+
+        if (fadeRoutine != null) StopCoroutine(fadeRoutine);
+        fadeRoutine = StartCoroutine(Fade(show));
+    }
+
+    private IEnumerator Fade(bool show)
+    {
+        Transform tr = shopGroup.transform;
+        shopGroup.interactable = false;
+        shopGroup.blocksRaycasts = false;
+
+        float t = 0f;
+        while (t < fadeTime)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / fadeTime);
+            float p = 1f - Mathf.Pow(1f - k, 3f); // 最初は速く、最後はゆっくり
+            float alpha = show ? p : 1f - p;
+
+            shopGroup.alpha = alpha;
+            tr.localScale = Vector3.one * Mathf.Lerp(startScale, 1f, alpha);
+
+            yield return null;
+        }
+
+        shopGroup.alpha = show ? 1f : 0f;
+        tr.localScale = Vector3.one * (show ? 1f : startScale);
+
+        if (show)
+        {
+            shopGroup.interactable = true;
+            shopGroup.blocksRaycasts = true;
+        }
+        else
+        {
+            onCloseShop?.Invoke();
+        }
+    }
+
+    private void SetPlayerControl(bool on)
+    {
+        MouseLook look = FindObjectOfType<MouseLook>();
+        if (look != null) look.enabled = on;
+
+        PlayerMove move = FindObjectOfType<PlayerMove>();
+        if (move != null) move.enabled = on;
+
+        PlayerLook playerLook = FindObjectOfType<PlayerLook>();
+        if (playerLook != null) playerLook.enabled = on;
+    }
+}

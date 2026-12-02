@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 959eb8dba92435742b9b180fc8924205, type: 3}
+  m_Name: Dice
+  m_EditorClassIdentifier: 
+  itemName: "\u904B\u547D\u306E\u30B5\u30A4\u30B3\u30ED"
+  explanation: "\u4E00\u65E5\u306E\u5831\u916C\u304C\u4E8C\u500D\u306B\u306A\u308B\u304B\u3001\u534A\u5206\u306B\u306A\u308B\u304B\u3002"
+  price: 5000
+  icon: {fileID: 21300000, guid: 765884a9da5e36d46afb2c49ce7635a0, type: 3}

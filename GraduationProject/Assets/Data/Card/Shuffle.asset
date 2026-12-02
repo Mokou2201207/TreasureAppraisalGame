@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 959eb8dba92435742b9b180fc8924205, type: 3}
+  m_Name: Shuffle
+  m_EditorClassIdentifier: 
+  itemName: "\u30B7\u30E3\u30C3\u30D5\u30EB"
+  explanation: "Shop\u306E\u30AB\u30FC\u30C9\u3092\u30E9\u30F3\u30C0\u30E0\u306B\u3067\u304D\u308B\u3002\n\u203B\u30AB\u30FC\u30C9\u3068\u679A\u6570\u304C\u5909\u308F\u308A\u307E\u3059\u3002"
+  price: 2000
+  icon: {fileID: 21300000, guid: 018726088e24ecd46aeca67f74704f70, type: 3}

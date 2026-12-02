@@ -46,6 +46,7 @@ public class SettingManager : MonoBehaviour
         {
             // 掲示板を閉じるためのEscでは、設定画面を開かない
             if (AuctionBoardUI.Instance != null && AuctionBoardUI.Instance.BlockEscape) return;
+            if (ShopkeeperShop.IsShopOpenNow || ShopkeeperShop.BlockEscape) return;
 
             //オプションが開いてなければ開く、開いていれば閉じる。
             if (!openSetting)
