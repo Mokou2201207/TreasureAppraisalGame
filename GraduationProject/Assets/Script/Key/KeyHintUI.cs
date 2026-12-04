@@ -225,11 +225,13 @@ public class KeyHintUI : MonoBehaviour
     {
         if (target == outlineTarget) return;
 
-        if (currentOutline != null) currentOutline.enabled = false;
+        // チュートリアルで光らせている物のアウトラインは、消さない・変えない
+        if (currentOutline != null && !TutorialManager.IsHighlighted(currentOutline.gameObject)) currentOutline.enabled = false;
         outlineTarget = target;
         currentOutline = null;
 
         if (target == null) return;
+        if (TutorialManager.IsHighlighted(target)) return;
 
         // 付いていなければ、そのときに付ける
         currentOutline = target.GetComponent<Outline>();
