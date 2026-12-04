@@ -453,6 +453,8 @@ MonoBehaviour:
   stampImage: {fileID: 2655178832847434515}
   purchaseStamp: {fileID: 21300000, guid: 7ce95b35b9129ea4c82afe2c070bbc49, type: 3}
   selectedStamp: {fileID: 21300000, guid: 3959eb6bb2359b943bbd34d8accea784, type: 3}
+  selectedBrightness: 0.3
+  purchasedBrightness: 0.3
 --- !u!1 &8354756342046510052
 GameObject:
   m_ObjectHideFlags: 0

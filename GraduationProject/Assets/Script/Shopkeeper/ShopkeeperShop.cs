@@ -19,12 +19,22 @@ public class ShopkeeperShop : MonoBehaviour
     [Header("Shop UI を閉じたときに呼ばれる（UIを非表示にする物を接続）")]
     public UnityEvent onCloseShop;
 
+    [Header("ゲーム開始時に隠す Shop UI（ShopUI を接続）")]
+    [SerializeField] private GameObject shopUI;
+
     [Header("ふわっと出す演出（Shop UI のルートに付けた CanvasGroup・任意）")]
     [SerializeField] private CanvasGroup shopGroup;
     [Header("演出の時間（秒）")]
     [SerializeField] private float fadeTime = 0.2f;
     [Header("出るときの最初の大きさ（1 が普通の大きさ）")]
     [SerializeField] private float startScale = 0.92f;
+
+    [Header("効果音（AudioSource は店員さんなど、いつも表示されている物に付ける）")]
+    [SerializeField] private AudioSource audioSource;
+    [Tooltip("店に入ったとき（開店）")]
+    [SerializeField] private AudioClip openSE;
+    [Tooltip("店から帰ったとき")]
+    [SerializeField] private AudioClip closeSE;
 
     // Shopを開いているかどうか
     public static bool IsShopOpenNow { get; private set; }
@@ -38,6 +48,10 @@ public class ShopkeeperShop : MonoBehaviour
     private void Start()
     {
         shopkeeperLayer = LayerMask.NameToLayer("Shopkeeper");
+
+        // ゲームを始めたときは、Shop UI を隠しておく
+        if (shopUI != null) shopUI.SetActive(false);
+        IsShopOpenNow = false;
     }
 
     private void Update()
@@ -117,6 +131,12 @@ public class ShopkeeperShop : MonoBehaviour
         SetPlayerControl(false);
 
         onOpenShop?.Invoke();
+        PlaySE(openSE);
+
+        // お金の表示（MonayUI）を、店のUIより前に出す
+        GameObject monayUI = GameObject.Find("MonayUI");
+        if (monayUI != null) monayUI.transform.SetAsLastSibling();
+
         StartFade(true);
     }
 
@@ -128,6 +148,7 @@ public class ShopkeeperShop : MonoBehaviour
         if (!IsShopOpenNow) return;
 
         IsShopOpenNow = false;
+        PlaySE(closeSE);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
         SetPlayerControl(true);
@@ -195,5 +216,11 @@ public class ShopkeeperShop : MonoBehaviour
 
         PlayerLook playerLook = FindObjectOfType<PlayerLook>();
         if (playerLook != null) playerLook.enabled = on;
+    }
+
+    // 効果音を鳴らす（AudioSource か音が空なら鳴らさない）
+    private void PlaySE(AudioClip clip)
+    {
+        if (audioSource != null && clip != null) audioSource.PlayOneShot(clip);
     }
 }
