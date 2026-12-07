@@ -211,6 +211,9 @@ public class AuctionBoardUI : MonoBehaviour
 
         if (IsOpen) return;
         StartCoroutine(OpenRoutine());
+
+        // チュートリアル：掲示板（オークション）を開いた
+        TutorialManager.Complete("auction_open");
     }
 
     /// <summary>
@@ -232,6 +235,9 @@ public class AuctionBoardUI : MonoBehaviour
     {
         if (!IsOpen || isMoving) return;
         StartCoroutine(CloseRoutine());
+
+        // チュートリアル：掲示板を閉じた（Esc か 右上の×）
+        TutorialManager.Complete("auction_close");
     }
 
     /// <summary>
@@ -402,6 +408,10 @@ public class AuctionBoardUI : MonoBehaviour
         else listedItems.Add(card.Item);
 
         card.SetListed(!listed);
+
+        // チュートリアル：プラスボタンで出品の準備をした
+        if (!listed) TutorialManager.Complete("auction_plus");
+
         if (listed) PlaySE(unpinSE, pinSEVolume);
         else if (pinSE != null && pinSE.Length > 0) PlaySE(pinSE[Random.Range(0, pinSE.Length)], pinSEVolume);
         UpdateHeader();
@@ -454,6 +464,9 @@ public class AuctionBoardUI : MonoBehaviour
         if (confirmPanel == null || isMoving) return;
         confirmPanel.SetActive(true);
         RefreshConfirm();
+
+        // チュートリアル：「出品リスト」を押した
+        TutorialManager.Complete("auction_Exhibitionlist");
     }
 
     /// <summary>
@@ -555,6 +568,18 @@ public class AuctionBoardUI : MonoBehaviour
         PlaySubmitSE();
         CloseConfirm();
         RefreshBoard();
+
+        // チュートリアル：オークションの手順より前に出品していたら、オークションの手順はまとめてクリア（飛ばす）
+        if (TutorialManager.IsPending("auction_submission") && !TutorialManager.IsInCurrentStep("auction_submission"))
+        {
+            TutorialManager.Complete("auction_open");
+            TutorialManager.Complete("auction_plus");
+            TutorialManager.Complete("auction_Exhibitionlist");
+            TutorialManager.Complete("auction_close");
+        }
+
+        // チュートリアル：「この内容で貼り出す」を押した
+        TutorialManager.Complete("auction_submission");
     }
 
     /// <summary>

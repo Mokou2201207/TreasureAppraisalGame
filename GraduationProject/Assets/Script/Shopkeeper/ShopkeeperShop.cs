@@ -133,9 +133,8 @@ public class ShopkeeperShop : MonoBehaviour
         onOpenShop?.Invoke();
         PlaySE(openSE);
 
-        // お金の表示（MonayUI）を、店のUIより前に出す
-        GameObject monayUI = GameObject.Find("MonayUI");
-        if (monayUI != null) monayUI.transform.SetAsLastSibling();
+        // お金の表示（MonayUI）を、店のUIより前に出す（閉じたら元に戻す）
+        MonayUIOrder.BringToFront();
 
         StartFade(true);
     }
@@ -149,6 +148,9 @@ public class ShopkeeperShop : MonoBehaviour
 
         IsShopOpenNow = false;
         PlaySE(closeSE);
+
+        // お金の表示を、元の順番に戻す
+        MonayUIOrder.Restore();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
         SetPlayerControl(true);

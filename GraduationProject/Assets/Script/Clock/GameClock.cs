@@ -124,6 +124,9 @@ public class GameClock : MonoBehaviour
             currentMinutes = endHour * 60f;
             isRunning = false;
             IsClosingTime = true;
+
+            // チュートリアル：21時（閉店の時間）になった
+            TutorialManager.Complete("time_finish");
         }
 
         UpdateText();

@@ -55,6 +55,9 @@ public class ItemInspectController : MonoBehaviour
             // カメラ・世界軸に合わせて360度スムーズ回転
             transform.Rotate(Vector3.up, -xDelta, Space.World);
             transform.Rotate(Vector3.right, yRotation, Space.World);
+
+            // チュートリアル：お宝の向きを変えた
+            if (Mathf.Abs(xDelta) > 0.01f || Mathf.Abs(yDelta) > 0.01f) TutorialManager.Complete("treasure_direction");
         }
 
         // 【マウスホイールで拡大・縮小（ズーム）】
@@ -71,6 +74,9 @@ public class ItemInspectController : MonoBehaviour
                 float clampedZ = Mathf.Clamp(newScale.z, initialScale.z * minScaleMultiplier, initialScale.z * maxScaleMultiplier);
 
                 transform.localScale = new Vector3(clampedX, clampedY, clampedZ);
+
+                // チュートリアル：お宝を近づけた・遠ざけた
+                TutorialManager.Complete("treasure_direction");
             }
         }
 

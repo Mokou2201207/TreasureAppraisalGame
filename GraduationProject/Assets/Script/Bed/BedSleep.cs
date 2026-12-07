@@ -118,6 +118,9 @@ public class BedSleep : MonoBehaviour
             return;
         }
 
+        // チュートリアル：ベッドに入って一日を終えた
+        TutorialManager.Complete("in_bed");
+
         StartCoroutine(SleepRoutine());
     }
 

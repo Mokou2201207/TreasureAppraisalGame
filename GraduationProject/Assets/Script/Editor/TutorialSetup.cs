@@ -263,4 +263,52 @@ public static class TutorialSetup
         Selection.activeGameObject = bg;
         Debug.Log("[TutorialSetup] ヒントの文字を作りました: " + bg.name);
     }
+
+    /// <summary>
+    /// 床の輪（table_position）と、お客さんの見張り役を付ける
+    /// </summary>
+    [MenuItem("Tools/Tutorial/ミッションの部品を付ける")]
+    private static void AddMissionParts()
+    {
+        TutorialManager manager = null;
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            manager = root.GetComponentInChildren<TutorialManager>(true);
+            if (manager != null) break;
+        }
+        if (manager == null) { Debug.LogError("[TutorialSetup] TutorialManager がありません"); return; }
+
+        // お客さんの見張り役
+        if (manager.GetComponent<TutorialCustomerWatcher>() == null)
+            Undo.AddComponent<TutorialCustomerWatcher>(manager.gameObject);
+
+        // table_position の光らせる物（床の輪）に、入ったらクリアの部品を付ける
+        string log = "";
+        SerializedObject so = new SerializedObject(manager);
+        SerializedProperty steps = so.FindProperty("steps");
+        for (int i = 0; i < steps.arraySize; i++)
+        {
+            SerializedProperty tasks = steps.GetArrayElementAtIndex(i).FindPropertyRelative("tasks");
+            for (int j = 0; j < tasks.arraySize; j++)
+            {
+                SerializedProperty task = tasks.GetArrayElementAtIndex(j);
+                string id = task.FindPropertyRelative("id").stringValue;
+                if (id != "table_position") continue;
+
+                SerializedProperty targets = task.FindPropertyRelative("targets");
+                for (int k = 0; k < targets.arraySize; k++)
+                {
+                    GameObject go = targets.GetArrayElementAtIndex(k).objectReferenceValue as GameObject;
+                    if (go == null) continue;
+                    Collider col = go.GetComponentInChildren<Collider>(true);
+                    GameObject host = col != null ? col.gameObject : go;
+                    if (host.GetComponent<TutorialTrigger>() == null) Undo.AddComponent<TutorialTrigger>(host);
+                    log += " 輪=" + host.name + (col != null ? "" : "（コライダーなし）");
+                }
+            }
+        }
+
+        EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
+        Debug.Log("[TutorialSetup] ミッションの部品を付けました: 見張り役=" + manager.name + log);
+    }
 }

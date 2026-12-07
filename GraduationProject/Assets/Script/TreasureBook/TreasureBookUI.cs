@@ -57,12 +57,7 @@ public class TreasureBookUI : MonoBehaviour
                 IsBookOpenNow = true;
 
                 //お金の表示（MonayUI）を、図鑑より前に出す
-                GameObject monayUI = GameObject.Find("MonayUI");
-
-                if (monayUI != null)
-                {
-                    monayUI.transform.SetAsLastSibling();
-                }
+                MonayUIOrder.BringToFront();
                 //図鑑を開いている間は、プレイヤーの操作と視点を止める
                 SetPlayerControl(false);
                 //SEを鳴らす
@@ -79,6 +74,9 @@ public class TreasureBookUI : MonoBehaviour
 
                 bookUI.SetActive(false);
                 isBookOpen = false;
+
+                //お金の表示（MonayUI）を、元の順番に戻す
+                MonayUIOrder.Restore();
 
                 //図鑑を閉じたら、プレイヤーの操作と視点を戻す
                 IsBookOpenNow = false;

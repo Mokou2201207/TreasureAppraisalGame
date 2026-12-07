@@ -97,6 +97,9 @@ public class AuctionResultUI : MonoBehaviour
         //受け取る結果がなければ何もしない（手紙がもう見えていても、結果は並べ直す）
         if (AuctionManager.Instance == null || !AuctionManager.Instance.HasResults) return;
 
+        //チュートリアル：ポストを開けた
+        TutorialManager.Complete("out_post");
+
         //前に並べた行を消す
         if (rowParent != null)
         {
@@ -168,6 +171,9 @@ public class AuctionResultUI : MonoBehaviour
         if (AuctionManager.Instance != null) AuctionManager.Instance.TakeResults();
         if (MonayManager.Instance != null) MonayManager.Instance.AddMonay(StallManager.ApplyAuctionBoost(totalPrice));
         PlaySE(receiveSE);
+
+        //チュートリアル：お金を受け取った
+        TutorialManager.Complete("get_money");
 
         //手紙を閉じて、カーソルを隠して、プレイヤーを動かせるように戻す
         resultPanel.SetActive(false);

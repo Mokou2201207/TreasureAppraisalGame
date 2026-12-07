@@ -87,6 +87,9 @@ public class CarToBlackMarket : MonoBehaviour
         //フラグオン
         isGoCar = true;
 
+        //チュートリアル：車に乗って借金を返しに行った
+        TutorialManager.Complete("go_blackmoney");
+
         //移動中はプレイヤーを動かせないようにする
         SetPlayerActive(false);
 

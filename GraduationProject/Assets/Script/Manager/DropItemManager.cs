@@ -42,6 +42,9 @@ public class DropItemManager : MonoBehaviour
             // 新しくお宝をインスタンス化
             currentDroppedItem = Instantiate(dropTreasure, dropItemPos.position, dropItemPos.rotation);
 
+            // チュートリアル：出てきたお宝を「鑑定を始める」の光らせる物にする
+            TutorialManager.SetTarget("treasure_Get", currentDroppedItem);
+
             // Raycast判定用にColliderが無い場合は自動付与
             if (currentDroppedItem.GetComponentInChildren<Collider>() == null)
             {

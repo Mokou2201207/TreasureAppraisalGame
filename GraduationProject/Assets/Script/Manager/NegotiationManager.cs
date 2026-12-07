@@ -237,6 +237,14 @@ public class NegotiationManager : MonoBehaviour
     /// </summary>
     public float CalculateFailureRate()
     {
+        // 裏設定：チュートリアルの最初のお客さんは、成功率を最低でも1%にする（失敗率は最大99%）
+        if (TutorialManager.IsPending("money_pay")) return Mathf.Min(CalculateNormalFailureRate(), 99f);
+        return CalculateNormalFailureRate();
+    }
+
+    // ふだんの失敗確率
+    private float CalculateNormalFailureRate()
+    {
         // タダ（0$）なら、評価に関係なく必ず失敗
         if (currentNegotiationPrice <= 0f) return 100f;
         if (baseAppraisalPrice <= 0f) return 0f;
@@ -329,6 +337,9 @@ public class NegotiationManager : MonoBehaviour
         if (isResolving) return;
         currentNegotiationPrice += 1000f;
         UpdateNegotiationUI();
+
+        // チュートリアル：お金を調整した
+        TutorialManager.Complete("money_adjustment");
     }
 
     /// <summary>
@@ -339,6 +350,9 @@ public class NegotiationManager : MonoBehaviour
         if (isResolving) return;
         currentNegotiationPrice = Mathf.Max(0f, currentNegotiationPrice - 1000f);
         UpdateNegotiationUI();
+
+        // チュートリアル：お金を調整した
+        TutorialManager.Complete("money_adjustment");
     }
 
     /// <summary>
@@ -358,6 +372,10 @@ public class NegotiationManager : MonoBehaviour
     public void SendCustomerHome()
     {
         if (isResolving || Time.timeScale == 0f) return;
+
+        // チュートリアル：交渉のチュートリアル（お金を払う）が終わるまでは、帰らせられない
+        if (TutorialManager.IsPending("money_pay")) return;
+
         isResolving = true;
 
         // 帰らせたときの音を鳴らす
@@ -386,6 +404,9 @@ public class NegotiationManager : MonoBehaviour
     public void OnSendButtonClicked()
     {
         if (isResolving) return;
+
+        // チュートリアル：お金を調整するまでは、払えない
+        if (TutorialManager.IsPending("money_adjustment")) return;
         isResolving = true;
 
         // 提示額で取引を確定し、お客さんを帰す
@@ -409,6 +430,12 @@ public class NegotiationManager : MonoBehaviour
 
         float failureRate = CalculateFailureRate();
         bool isSuccess = UnityEngine.Random.Range(0f, 100f) >= failureRate;
+
+        // 裏設定：チュートリアルの最初のお客さんは、必ず成功
+        if (TutorialManager.IsPending("money_pay")) isSuccess = true;
+
+        // チュートリアル：お金を払った
+        TutorialManager.Complete("money_pay");
         // 交渉1回ぶんのお香の効果を使い切る
         StallManager.ConsumeNegotiationBoost();
 

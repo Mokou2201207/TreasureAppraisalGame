@@ -24,11 +24,23 @@ public class TutorialTask
 }
 
 /// <summary>
+/// 手順を出す前に待つこと（待っている間はチュートリアルの画面を隠す）
+/// </summary>
+public enum TutorialWait
+{
+    None,           // すぐに出す
+    RepaymentDay,   // 返済日になったら出す
+}
+
+/// <summary>
 /// チュートリアルの手順 1つ分（タイトル・写真・チェック項目）
 /// </summary>
 [System.Serializable]
 public class TutorialStep
 {
+    [Tooltip("この手順を出す前に待つこと。待っている間は、チュートリアルの画面を隠す")]
+    public TutorialWait waitUntil = TutorialWait.None;
+
     [Tooltip("上の帯に出すタイトル")]
     public string title;
 
@@ -82,6 +94,9 @@ public class TutorialManager : MonoBehaviour
     [Header("項目が全部できてから、次の手順に進むまでの時間（秒）")]
     [SerializeField] private float nextStepDelay = 1f;
 
+    [Header("ここに並べた項目が全部できるまで、鑑定から交渉に進めない")]
+    [SerializeField] private List<string> negotiationLockIds = new List<string> { "treasure_Get", "treasure_direction", "Customer_Q", "check" };
+
     [Header("手順（上から順に進む）")]
     [SerializeField] private List<TutorialStep> steps = new List<TutorialStep>();
 
@@ -100,6 +115,9 @@ public class TutorialManager : MonoBehaviour
     private readonly List<Outline> outlines = new List<Outline>();
     private int currentIndex = -1;
     private bool advancing;
+
+    // 次の手順を出すのを待っている間は true（画面は隠れている）
+    private bool waiting;
 
     private void Awake()
     {
@@ -132,6 +150,7 @@ public class TutorialManager : MonoBehaviour
     {
         StopAllCoroutines();
         advancing = false;
+        waiting = false;
         doneIds.Clear();
         currentIndex = -1;
         NextStep();
@@ -144,6 +163,70 @@ public class TutorialManager : MonoBehaviour
     public static void Complete(string id)
     {
         if (Instance != null) Instance.CompleteTask(id);
+    }
+
+    /// <summary>
+    /// 今やっている（チェックがまだの一番上の）項目かどうか
+    /// </summary>
+    public static bool IsCurrentTask(string id)
+    {
+        if (Instance == null) return false;
+        TutorialTask task = Instance.CurrentTask;
+        return task != null && task.id == id;
+    }
+
+    /// <summary>
+    /// 交渉に進めない間は true（チュートリアル中で、Negotiation Lock Ids の項目がまだのとき）
+    /// </summary>
+    public static bool IsNegotiationLocked
+    {
+        get
+        {
+            if (Instance == null || !IsRunning) return false;
+            foreach (string id in Instance.negotiationLockIds)
+            {
+                if (!string.IsNullOrEmpty(id) && !Instance.doneIds.Contains(id)) return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 今表示している手順の中の項目かどうか（チェック済みも含む）
+    /// </summary>
+    public static bool IsInCurrentStep(string id)
+    {
+        if (Instance == null) return false;
+        TutorialStep step = Instance.CurrentStep;
+        if (step == null) return false;
+        foreach (TutorialTask task in step.tasks) if (task.id == id) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// まだできていない項目かどうか（チュートリアルが終わっていたら false）
+    /// </summary>
+    public static bool IsPending(string id)
+    {
+        return Instance != null && IsRunning && !Instance.doneIds.Contains(id);
+    }
+
+    /// <summary>
+    /// 光らせる物を、ゲーム中に入れかえる（お客さんのように毎回ちがう物に使う）
+    /// </summary>
+    public static void SetTarget(string id, GameObject target)
+    {
+        if (Instance == null) return;
+        foreach (TutorialStep step in Instance.steps)
+        {
+            foreach (TutorialTask task in step.tasks)
+            {
+                if (task.id != id) continue;
+                task.targets.Clear();
+                if (target != null) task.targets.Add(target);
+            }
+        }
+        if (IsCurrentTask(id)) Instance.RefreshHighlight();
     }
 
     public void CompleteTask(string id)
@@ -169,7 +252,30 @@ public class TutorialManager : MonoBehaviour
     }
 
     private TutorialStep CurrentStep =>
-        currentIndex >= 0 && currentIndex < steps.Count ? steps[currentIndex] : null;
+        !waiting && currentIndex >= 0 && currentIndex < steps.Count ? steps[currentIndex] : null;
+
+    // 待つ条件がそろったか
+    private bool IsWaitOver(TutorialWait wait)
+    {
+        switch (wait)
+        {
+            case TutorialWait.RepaymentDay:
+                return DayManager.Instance != null && DayManager.Instance.IsRepaymentDay;
+            default:
+                return true;
+        }
+    }
+
+    private void Update()
+    {
+        // 待っている手順の条件がそろったら、画面を出す
+        if (!waiting || currentIndex < 0 || currentIndex >= steps.Count) return;
+        if (!IsWaitOver(steps[currentIndex].waitUntil)) return;
+
+        waiting = false;
+        ShowStep(steps[currentIndex]);
+        if (IsStepDone(steps[currentIndex])) StartCoroutine(GoNext());
+    }
 
     // 今の手順で、まだできていない最初の項目
     private TutorialTask CurrentTask
@@ -211,6 +317,15 @@ public class TutorialManager : MonoBehaviour
         if (currentIndex >= steps.Count)
         {
             Finish();
+            return;
+        }
+
+        // 待つ条件があるときは、そろうまで画面を隠しておく
+        if (!IsWaitOver(steps[currentIndex].waitUntil))
+        {
+            waiting = true;
+            if (panelRoot != null) panelRoot.SetActive(false);
+            if (hintRoot != null) hintRoot.gameObject.SetActive(false);
             return;
         }
 
@@ -279,6 +394,8 @@ public class TutorialManager : MonoBehaviour
 
         if (!CanOutline(go))
         {
+            if (go.GetComponentsInChildren<MeshFilter>(true).Length == 0 &&
+                go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length == 0) return;   // 板の絵などは光らせない
             Debug.LogWarning("[Tutorial] " + go.name + " はモデルの Read/Write がオフなので、アウトラインを付けられません");
             return;
         }
@@ -305,6 +422,9 @@ public class TutorialManager : MonoBehaviour
     // 形のデータが読めないモデルに Outline を付けるとエラーで止まるので調べる
     private bool CanOutline(GameObject go)
     {
+        if (go.GetComponentsInChildren<MeshFilter>(true).Length == 0 &&
+            go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length == 0) return false;
+
         foreach (MeshFilter mf in go.GetComponentsInChildren<MeshFilter>(true))
         {
             if (mf.sharedMesh != null && !mf.sharedMesh.isReadable) return false;

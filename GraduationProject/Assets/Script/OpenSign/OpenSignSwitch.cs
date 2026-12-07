@@ -53,6 +53,9 @@ public class OpenSignSwitch : MonoBehaviour
         //チュートリアル：看板をOpenにした
         if (isOpen) TutorialManager.Complete("Shop_Open");
 
+        //チュートリアル：看板をCloseにした
+        if (!isOpen) TutorialManager.Complete("shop_close");
+
         //閉店にしたら、並んでいるお客さんには帰ってもらう
         if (!isOpen) SendWaitingCustomersHome();
     }

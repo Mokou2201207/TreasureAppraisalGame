@@ -199,6 +199,9 @@ public class InspectionManager : MonoBehaviour
         if (isInspecting) return;
         isInspecting = true;
         isReturningCamera = false;
+
+        // チュートリアル：鑑定を始めた
+        TutorialManager.Complete("treasure_Get");
         lastInspectedTarget = itemPrefab;
         inspectionStartFrame = Time.frameCount;
 
@@ -661,9 +664,14 @@ public class InspectionManager : MonoBehaviour
         // 1. Enterキー押下で「購入・買い取り決定＆お宝回収＆お客さん帰宅」処理
         // 2. 右クリックまたはESCでキャンセル/鑑定終了
         //図鑑が開いている間は、鑑定を終えない（交渉に進まない）
-        if (isInspecting && !TreasureBookUI.IsBookOpenNow && Input.GetMouseButtonDown(1) && Time.frameCount != inspectionStartFrame)
+        //チュートリアルの鑑定ミッションが終わるまでは、交渉に進まない
+        if (isInspecting && !TreasureBookUI.IsBookOpenNow && Input.GetMouseButtonDown(1) && Time.frameCount != inspectionStartFrame
+            && !TutorialManager.IsNegotiationLocked)
         {
             EndInspection();
+
+            // チュートリアル：右クリックで鑑定から交渉に進んだ
+            TutorialManager.Complete("money_go");
         }
 
         //図鑑が開いている間は、会話キーを受け付けない
@@ -832,6 +840,8 @@ public class InspectionManager : MonoBehaviour
             damagedButton.onClick.AddListener(() =>
             {
                 if (damagedCircleMark != null) damagedCircleMark.SetActive(!damagedCircleMark.activeSelf);
+                // チュートリアル：どれかにチェックを付けた
+                if (damagedCircleMark != null && damagedCircleMark.activeSelf) TutorialManager.Complete("check");
                 CalculateTotalPrice();
             });
         }
@@ -840,6 +850,8 @@ public class InspectionManager : MonoBehaviour
             customerDescriptionButton.onClick.AddListener(() =>
             {
                 if (customerDescriptionCircleMark != null) customerDescriptionCircleMark.SetActive(!customerDescriptionCircleMark.activeSelf);
+                // チュートリアル：どれかにチェックを付けた
+                if (customerDescriptionCircleMark != null && customerDescriptionCircleMark.activeSelf) TutorialManager.Complete("check");
                 CalculateTotalPrice();
             });
         }
@@ -848,6 +860,8 @@ public class InspectionManager : MonoBehaviour
             mission1Button.onClick.AddListener(() =>
             {
                 if (mission1CircleMark != null) mission1CircleMark.SetActive(!mission1CircleMark.activeSelf);
+                // チュートリアル：どれかにチェックを付けた
+                if (mission1CircleMark != null && mission1CircleMark.activeSelf) TutorialManager.Complete("check");
                 CalculateTotalPrice();
             });
         }
@@ -856,6 +870,8 @@ public class InspectionManager : MonoBehaviour
             mission2Button.onClick.AddListener(() =>
             {
                 if (mission2CircleMark != null) mission2CircleMark.SetActive(!mission2CircleMark.activeSelf);
+                // チュートリアル：どれかにチェックを付けた
+                if (mission2CircleMark != null && mission2CircleMark.activeSelf) TutorialManager.Complete("check");
                 CalculateTotalPrice();
             });
         }
@@ -888,6 +904,9 @@ public class InspectionManager : MonoBehaviour
         {
             if (bubbleCoroutine != null) StopCoroutine(bubbleCoroutine);
             bubbleCoroutine = StartCoroutine(OpenSpeechBubble());
+
+            // チュートリアル：Qキーでお客さんの話を聞いた
+            TutorialManager.Complete("Customer_Q");
         }
         else if (bubbleState == BubbleState.Shown)
         {
