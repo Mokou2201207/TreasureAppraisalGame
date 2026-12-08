@@ -98,8 +98,8 @@ public class ItemData : MonoBehaviour
         {
             case ItemCategory.古い壺:
                 itemDescription = "江戸時代後期のものと思われる、素朴な土肌の古い壺。\n表面に幾重ものスレや傷があり、使い込まれた歴史を感じさせる。";
-                appraisalMission1 = "雑に修復された「金継ぎ」や接着跡がないか見極める";
-                appraisalMission2 = "全体に付着した錆の広がり具合を確認する";
+                appraisalMission1 = "雑に修復された「金継ぎ」があるか";
+                appraisalMission2 = "全体に錆の広がりがあるか";
                 //最高金額
                 highestPrice = 5000f;
                 string oldPotPriceText1 = highestPrice.ToString("N0") + "$";
@@ -120,7 +120,7 @@ public class ItemData : MonoBehaviour
             case ItemCategory.ヨーロッパ風の壺:
                 itemDescription = "遠い国の古いお城で、花を生けるのに使われていたと言われる壺。\n金色のふちどりと、つるバラの絵付けがうつくしい。";
                 appraisalMission1 = "バラが一輪だけ書き足されているか";
-                appraisalMission2 = "絵が繋がっていない";
+                appraisalMission2 = "絵が繋がっていないか";
                 //最高金額
                 highestPrice = 8500f;
                 string europePotPriceText1 = highestPrice.ToString("N0") + "$";
@@ -141,7 +141,7 @@ public class ItemData : MonoBehaviour
             case ItemCategory.深海の壺:
                 itemDescription = "海の底から網にかかって引き上げられたという、灰白色の古い壺。\n片側だけにフジツボやさびのしみが集まり、砂に埋もれていた跡が見てとれる。";
                 appraisalMission1 = "ヒトデがくっついているか";
-                appraisalMission2 = "底に新しい窯の印がある";
+                appraisalMission2 = "底に新しい印があるか";
                 //最高金額
                 highestPrice = 6000f;
                 string seashorePotPriceText1 = highestPrice.ToString("N0") + "$";

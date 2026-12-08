@@ -38,11 +38,16 @@ public enum TutorialWait
 [System.Serializable]
 public class TutorialStep
 {
+    // 一番上の文字の欄が、Inspector の一覧の名前になる（要素1 → タイトル）
+    [Tooltip("上の帯に出すタイトル")]
+    public string title;
+
     [Tooltip("この手順を出す前に待つこと。待っている間は、チュートリアルの画面を隠す")]
     public TutorialWait waitUntil = TutorialWait.None;
 
-    [Tooltip("上の帯に出すタイトル")]
-    public string title;
+    [Tooltip("出してから何秒で画面を隠すか（0 なら隠さない）。チェックが付いたら、また出す")]
+    public float hideAfterSeconds = 0f;
+
 
     [Tooltip("写真（空なら写真を隠す）")]
     public Sprite photo;
@@ -90,6 +95,8 @@ public class TutorialManager : MonoBehaviour
     [Tooltip("空なら、このオブジェクトに 2D の AudioSource を自動で付ける")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip stepClearSE;
+    [Tooltip("チェックマークが付いたときの効果音")]
+    [SerializeField] private AudioClip checkSE;
 
     [Header("項目が全部できてから、次の手順に進むまでの時間（秒）")]
     [SerializeField] private float nextStepDelay = 1f;
@@ -118,6 +125,10 @@ public class TutorialManager : MonoBehaviour
 
     // 次の手順を出すのを待っている間は true（画面は隠れている）
     private bool waiting;
+
+    // 画面だけを隠している間は true（チュートリアルの処理は動き続ける）
+    private bool panelHidden;
+    private Coroutine hideRoutine;
 
     private void Awake()
     {
@@ -151,6 +162,7 @@ public class TutorialManager : MonoBehaviour
         StopAllCoroutines();
         advancing = false;
         waiting = false;
+        hideRoutine = null;
         doneIds.Clear();
         currentIndex = -1;
         NextStep();
@@ -242,7 +254,16 @@ public class TutorialManager : MonoBehaviour
             if (step.tasks[i].id == id && rows[i] != null) rows[i].SetDone(true, true);
         }
 
+        // チェックが付いた音（手順が全部できたときは、クリアの音だけ鳴らす）
+        bool checkedNow = false;
+        foreach (TutorialTask task in step.tasks) if (task.id == id) checkedNow = true;
+        if (checkedNow && !IsStepDone(step) && audioSource != null && checkSE != null) audioSource.PlayOneShot(checkSE);
+
         RefreshHighlight();
+
+        // 隠していた画面は、チェックが付いたらまた出す
+        if (panelHidden) SetPanelHidden(false);
+
         if (IsStepDone(step) && !advancing)
         {
             // 手順クリアの音
@@ -335,7 +356,13 @@ public class TutorialManager : MonoBehaviour
 
     private void ShowStep(TutorialStep step)
     {
-        if (panelRoot != null) panelRoot.SetActive(true);
+        if (hideRoutine != null) StopCoroutine(hideRoutine);
+        hideRoutine = null;
+        SetPanelHidden(false);
+
+        // しばらくしたら画面を隠す手順（ずっと出ていると邪魔なもの）
+        if (step.hideAfterSeconds > 0f) hideRoutine = StartCoroutine(HideLater(step.hideAfterSeconds));
+
         if (titleText != null) titleText.text = step.title;
 
         if (photoImage != null)
@@ -363,6 +390,36 @@ public class TutorialManager : MonoBehaviour
         }
 
         RefreshHighlight();
+    }
+
+    private IEnumerator HideLater(float seconds)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
+        hideRoutine = null;
+        SetPanelHidden(true);
+    }
+
+    // 画面とヒントだけを隠す・出す（アウトラインやチェックの処理はそのまま動く）
+    private void SetPanelHidden(bool hidden)
+    {
+        panelHidden = hidden;
+        if (panelRoot != null)
+        {
+            if (hidden) panelRoot.SetActive(false);
+            else ActivateWithParents(panelRoot.transform);   // Hierarchy で親ごと非表示にしてあっても出す
+        }
+        if (hidden && hintRoot != null) hintRoot.gameObject.SetActive(false);
+    }
+
+    // 自分と、その上の親のチェックを全部入れる（Canvas まで）
+    private static void ActivateWithParents(Transform t)
+    {
+        while (t != null)
+        {
+            if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+            if (t.GetComponent<Canvas>() != null) break;
+            t = t.parent;
+        }
     }
 
     private void Finish()
@@ -440,6 +497,7 @@ public class TutorialManager : MonoBehaviour
     private void LateUpdate()
     {
         if (hintRoot == null) return;
+        if (panelHidden) { hintRoot.gameObject.SetActive(false); return; }
 
         TutorialTask task = CurrentTask;
         GameObject target = task != null && task.targets.Count > 0 ? task.targets[0] : null;
@@ -467,7 +525,7 @@ public class TutorialManager : MonoBehaviour
             return;
         }
 
-        hintRoot.gameObject.SetActive(true);
+        if (!hintRoot.gameObject.activeInHierarchy) ActivateWithParents(hintRoot);
         RectTransform parent = hintRoot.parent as RectTransform;
         Canvas canvas = hintRoot.GetComponentInParent<Canvas>();
         Camera uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
