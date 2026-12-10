@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
@@ -64,6 +65,18 @@ public class AuctionResultUI : MonoBehaviour
     //受け取る売上の合計
     private int totalPrice;
 
+    //お宝の買値の合計（もうけを出すため）
+    private int paidPrice;
+
+    //この手紙で、売上アップのアイテムをもう使ったか（受け取るまでリセットしない）
+    public bool BonusUsed { get; private set; }
+
+    //使った倍率（手紙を閉じて開き直しても、同じ倍率のままにする）
+    private float bonusMultiplier = 1f;
+
+    //数字が増えていく演出
+    private Coroutine countRoutine;
+
     /// <summary>
     /// 開始前
     /// </summary>
@@ -121,16 +134,13 @@ public class AuctionResultUI : MonoBehaviour
             total += result.soldPrice;
             paid += result.item.paidPrice;
         }
-        totalPrice = total;
+        //もう使っていたら、同じ倍率をかけたままにする（重ねがけはできない）
+        totalPrice = Mathf.RoundToInt(total * bonusMultiplier);
+        paidPrice = paid;
+        total = totalPrice;
 
         //売上の合計と、もうけ（損）を出す
-        int profit = total - paid;
-        if (totalText != null) totalText.text = $"{total:N0}$";
-        if (profitText != null)
-        {
-            profitText.text = profit >= 0 ? $"（もうけ +{profit:N0}$）" : $"（損 {profit:N0}$）";
-            profitText.color = profit >= 0 ? profitColor : lossColor;
-        }
+        ShowTotal(total);
 
         //手紙を出して、カーソルを出して、プレイヤーを止める
         resultPanel.SetActive(true);
@@ -146,6 +156,51 @@ public class AuctionResultUI : MonoBehaviour
         Cursor.visible = true;
 
         PlaySE(openSE);
+    }
+
+    /// <summary>
+    /// 売上の合計を何倍かにする（売上アップのアイテムを使ったとき。1通に1回だけ）
+    /// </summary>
+    public bool ApplyMultiplier(float multiplier)
+    {
+        if (!IsOpen || BonusUsed) return false;
+        BonusUsed = true;
+
+        bonusMultiplier = multiplier;
+        int before = totalPrice;
+        totalPrice = Mathf.RoundToInt(totalPrice * multiplier);
+
+        //数字が増えていくように見せる
+        if (countRoutine != null) StopCoroutine(countRoutine);
+        countRoutine = StartCoroutine(CountUp(before, totalPrice));
+        return true;
+    }
+
+    //売上の合計と、もうけ（損）の文字を書く
+    private void ShowTotal(int total)
+    {
+        int profit = total - paidPrice;
+        if (totalText != null) totalText.text = $"{total:N0}$";
+        if (profitText != null)
+        {
+            profitText.text = profit >= 0 ? $"（もうけ +{profit:N0}$）" : $"（損 {profit:N0}$）";
+            profitText.color = profit >= 0 ? profitColor : lossColor;
+        }
+    }
+
+    //from から to まで、0.6秒で数字を増やす
+    private IEnumerator CountUp(int from, int to)
+    {
+        float time = 0.6f;
+        float t = 0f;
+        while (t < time)
+        {
+            t += Time.unscaledDeltaTime;
+            ShowTotal(Mathf.RoundToInt(Mathf.Lerp(from, to, t / time)));
+            yield return null;
+        }
+        ShowTotal(to);
+        countRoutine = null;
     }
 
     /// <summary>
@@ -171,6 +226,10 @@ public class AuctionResultUI : MonoBehaviour
         if (AuctionManager.Instance != null) AuctionManager.Instance.TakeResults();
         if (MonayManager.Instance != null) MonayManager.Instance.AddMonay(StallManager.ApplyAuctionBoost(totalPrice));
         PlaySE(receiveSE);
+
+        //受け取ったので、次の手紙ではまた使えるようにする
+        BonusUsed = false;
+        bonusMultiplier = 1f;
 
         //チュートリアル：お金を受け取った
         TutorialManager.Complete("get_money");
