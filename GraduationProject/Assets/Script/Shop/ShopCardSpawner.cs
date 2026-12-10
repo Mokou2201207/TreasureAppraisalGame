@@ -116,6 +116,9 @@ public class ShopCardSpawner : MonoBehaviour
             {
                 views[i].MarkPurchased();
                 todayPurchased[i] = true;
+
+                // 買ったアイテムを持ち物に入れる
+                ShopItemBag.Add(todayCards[i]);
             }
         }
 
@@ -138,6 +141,24 @@ public class ShopCardSpawner : MonoBehaviour
     public void OnSelectionChanged()
     {
         if (selectedCountText != null) selectedCountText.text = GetSelectedCount().ToString();
+    }
+
+    /// <summary>
+    /// まだ買っていないカードを、別のカードに入れ替える（シャッフルカードを使ったとき）
+    /// 買ったカードはそのまま残す
+    /// </summary>
+    public void ShuffleCards()
+    {
+        if (allCards.Count == 0) return;
+
+        for (int i = 0; i < todayCards.Count; i++)
+        {
+            if (todayPurchased[i]) continue;
+            todayCards[i] = allCards[Random.Range(0, allCards.Count)];
+        }
+
+        // 選んでいたカードもなくして、並べ直す
+        Rebuild();
     }
 
     private void RollToday()
