@@ -63,6 +63,15 @@ public class ShopkeeperTalk : MonoBehaviour
         "いい買い物したね！\nまた寄ってくれ。",
     };
 
+    [Header("これ以上カードを持てないとき")]
+    [TextArea(2, 4)]
+    [SerializeField] private string[] fullLines =
+    {
+        "おっと、\nそれ以上は持てないよ。",
+        "もう手がいっぱいだろ？\nまずは使ってからにしな。",
+        "欲張りだねえ。\nそれ以上は無理だよ。",
+    };
+
     [Header("何も選ばずに会計を押したとき")]
     [TextArea(2, 4)]
     [SerializeField] private string[] nothingLines =
@@ -108,6 +117,9 @@ public class ShopkeeperTalk : MonoBehaviour
     // カードを選んだとき・何も選ばず会計したときは、しゃべり終わるまで次を言わない
     public void SaySelect() { Say(selectLines, false); }
     public void SayNothingSelected() { Say(nothingLines, false); }
+
+    // これ以上持てないとき（何度押しても、しゃべり終わるまで次を言わない）
+    public void SayBagFull() { Say(fullLines, false); }
 
     /// <summary>
     /// 吹き出しをすぐに消す

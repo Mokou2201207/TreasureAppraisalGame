@@ -9,6 +9,38 @@ public static class ShopItemBag
     // アイテムごとの持っている数
     private static readonly Dictionary<ItemCardData, int> counts = new Dictionary<ItemCardData, int>();
 
+    // 持てるカードの枚数（全部のアイテムを合わせて）
+    public static int Capacity = 3;
+
+    // 持てるカードの枚数の上限
+    public const int MaxCapacity = 8;
+
+    /// <summary>
+    /// 持てるカードの枚数を増やす（上限は MaxCapacity）
+    /// </summary>
+    public static void AddCapacity(int amount)
+    {
+        Capacity = System.Math.Min(MaxCapacity, Capacity + amount);
+    }
+
+    /// <summary>
+    /// 今持っているカードの合計枚数
+    /// </summary>
+    public static int TotalCount
+    {
+        get
+        {
+            int total = 0;
+            foreach (int n in counts.Values) total += n;
+            return total;
+        }
+    }
+
+    /// <summary>
+    /// あと何枚持てるか
+    /// </summary>
+    public static int Remaining => System.Math.Max(0, Capacity - TotalCount);
+
     /// <summary>
     /// アイテムを1つ増やす（買ったとき）
     /// </summary>
@@ -36,6 +68,19 @@ public static class ShopItemBag
         if (n <= 0) return false;
         counts[item] = n - 1;
         return true;
+    }
+
+    /// <summary>
+    /// 持っているアイテムの一覧（1枚以上あるものだけ）
+    /// </summary>
+    public static List<ItemCardData> GetItems()
+    {
+        List<ItemCardData> list = new List<ItemCardData>();
+        foreach (KeyValuePair<ItemCardData, int> pair in counts)
+        {
+            if (pair.Key != null && pair.Value > 0) list.Add(pair.Key);
+        }
+        return list;
     }
 
     /// <summary>

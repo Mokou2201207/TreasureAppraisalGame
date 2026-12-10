@@ -446,6 +446,9 @@ public class NegotiationManager : MonoBehaviour
         if (MonayManager.Instance != null)
         {
             MonayManager.Instance.SpendMonay(isSuccess ? total : appraisalFee);
+
+            // 返金のカードを使っていたら、買い取れたときだけ1割戻る
+            if (isSuccess) MonayManager.Instance.ApplyRefund(total);
         }
 
         // 買取成功・失敗のはんこを出す

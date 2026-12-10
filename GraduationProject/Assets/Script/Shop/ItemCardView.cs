@@ -85,6 +85,13 @@ public class ItemCardView : MonoBehaviour, IPointerClickHandler
         // 買ったカードは、もう選べない
         if (IsPurchased) return;
 
+        // これ以上持てないときは、新しく選べない（店長がひとこと）
+        if (!IsSelected && owner != null && !owner.CanSelectMore(Data))
+        {
+            owner.OnSelectBlocked();
+            return;
+        }
+
         IsSelected = !IsSelected;
         SetStamp(IsSelected ? StampState.Selected : StampState.None);
 

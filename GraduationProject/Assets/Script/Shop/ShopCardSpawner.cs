@@ -28,6 +28,11 @@ public class ShopCardSpawner : MonoBehaviour
     [Header("選んだ枚数を出す文字（「会計する」の数字・任意）")]
     [SerializeField] private Text selectedCountText;
 
+    [Header("あと何枚持てるかを出す文字（任意）")]
+    [SerializeField] private Text remainingText;
+    [Tooltip("{0} に残りの枚数が入る。数字だけなら {0} のまま")]
+    [SerializeField] private string remainingFormat = "{0}";
+
     [Header("店長のセリフ（ShopkeeperTalk・任意）")]
     [SerializeField] private ShopkeeperTalk talk;
 
@@ -103,11 +108,21 @@ public class ShopCardSpawner : MonoBehaviour
         if (MonayManager.Instance == null) return false;
         if (GetSelectedCount() == 0) return false;
 
+        // これ以上持てないときは買えない
+        if (!CanBuySelected())
+        {
+            OnSelectBlocked();
+            return false;
+        }
+
         int total = GetSelectedTotal();
         if (MonayManager.Instance.CurrentMonay < total) return false;
 
         // 所持金から引く
         MonayManager.Instance.SpendMonay(total);
+
+        // 返金のカードを使っていたら、1割戻る
+        MonayManager.Instance.ApplyRefund(total);
 
         // 選択中 → 購入 に切り替える
         for (int i = 0; i < views.Count; i++)
@@ -117,8 +132,10 @@ public class ShopCardSpawner : MonoBehaviour
                 views[i].MarkPurchased();
                 todayPurchased[i] = true;
 
-                // 買ったアイテムを持ち物に入れる
-                ShopItemBag.Add(todayCards[i]);
+                // 手数を増やすカードは、すぐに効果を出す（持ち物には入れない）
+                if (todayCards[i].IsInstant) ShopItemBag.AddCapacity(todayCards[i].handSizeIncrease);
+                // それ以外は、持ち物に入れる
+                else ShopItemBag.Add(todayCards[i]);
             }
         }
 
@@ -141,6 +158,62 @@ public class ShopCardSpawner : MonoBehaviour
     public void OnSelectionChanged()
     {
         if (selectedCountText != null) selectedCountText.text = GetSelectedCount().ToString();
+        if (remainingText != null) remainingText.text = string.Format(remainingFormat, ShopItemBag.Remaining);
+    }
+
+    /// <summary>
+    /// もう1枚選べるか（選んでいる枚数が、あと持てる枚数に届いていないか）
+    /// </summary>
+    public bool CanSelectMore(ItemCardData data)
+    {
+        if (data == null) return false;
+
+        // 手数を増やすカード：上限に届いていないか（今選んでいる分も合わせて）
+        if (data.IsInstant)
+        {
+            return ShopItemBag.Capacity + SelectedHandIncrease() + data.handSizeIncrease <= ShopItemBag.MaxCapacity;
+        }
+
+        // ふつうのカード：持ち物の枠が空いているか
+        return SelectedBagCount() < ShopItemBag.Remaining;
+    }
+
+    // 選んでいるカードのうち、持ち物に入るカードの枚数
+    private int SelectedBagCount()
+    {
+        int count = 0;
+        foreach (ItemCardView view in views)
+        {
+            if (view != null && view.IsSelected && !view.Data.IsInstant) count++;
+        }
+        return count;
+    }
+
+    // 選んでいる手数を増やすカードで、合わせて何枚増えるか
+    private int SelectedHandIncrease()
+    {
+        int total = 0;
+        foreach (ItemCardView view in views)
+        {
+            if (view != null && view.IsSelected && view.Data.IsInstant) total += view.Data.handSizeIncrease;
+        }
+        return total;
+    }
+
+    // 選んでいるカードを、全部買えるか（持ち物の枠と、手数の上限）
+    private bool CanBuySelected()
+    {
+        if (SelectedBagCount() > ShopItemBag.Remaining) return false;
+        if (ShopItemBag.Capacity + SelectedHandIncrease() > ShopItemBag.MaxCapacity) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// これ以上持てないので、選べなかったとき（店長がひとこと）
+    /// </summary>
+    public void OnSelectBlocked()
+    {
+        if (talk != null) talk.SayBagFull();
     }
 
     /// <summary>

@@ -86,6 +86,11 @@ public class StallManager : MonoBehaviour
     /// <summary>
     /// 交渉が終わったら、お香の効果を1回使ったことにする
     /// </summary>
+    public static void AddNegotiationBoost()
+    {
+        NegotiationBoostCount++;
+    }
+
     public static void ConsumeNegotiationBoost()
     {
         if (NegotiationBoostCount > 0) NegotiationBoostCount--;

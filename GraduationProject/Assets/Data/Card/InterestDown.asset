@@ -16,3 +16,4 @@ MonoBehaviour:
   explanation: "\u501F\u91D1\u304A\u91D1\u304C\uFF11\u5272\u6E1B\u308B\u3002"
   price: 5000
   icon: {fileID: 21300000, guid: 2dbe68cd9b97efe41830eb68ba1579db, type: 3}
+  effect: 6

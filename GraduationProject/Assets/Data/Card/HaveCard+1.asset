@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 959eb8dba92435742b9b180fc8924205, type: 3}
+  m_Name: HaveCard+1
+  m_EditorClassIdentifier: 
+  itemName: "\u624B\u6570\u5897\u5F37"
+  explanation: "\u6301\u3066\u308B\u30AB\u30FC\u30C9\u306E\u679A\u6570\u304C\uFF11\u679A\u8FFD\u52A0\u3002\n\u203B\u6700\u59278\u679A\u307E\u3067"
+  price: 6500
+  icon: {fileID: 21300000, guid: 7d1d290685424dc46a32c7529a185bf8, type: 3}
+  effect: 0
+  handSizeIncrease: 1
