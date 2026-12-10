@@ -73,6 +73,10 @@ public class AuctionResultUI : MonoBehaviour
 
     //使った倍率（手紙を閉じて開き直しても、同じ倍率のままにする）
     private float bonusMultiplier = 1f;
+    public float BonusMultiplier => bonusMultiplier;
+
+    //この手紙で使ったアイテム（どの行に「使用！」を出すかに使う）
+    public ItemCardData UsedBonusCard { get; private set; }
 
     //数字が増えていく演出
     private Coroutine countRoutine;
@@ -161,10 +165,11 @@ public class AuctionResultUI : MonoBehaviour
     /// <summary>
     /// 売上の合計を何倍かにする（売上アップのアイテムを使ったとき。1通に1回だけ）
     /// </summary>
-    public bool ApplyMultiplier(float multiplier)
+    public bool ApplyMultiplier(float multiplier, ItemCardData usedCard = null)
     {
         if (!IsOpen || BonusUsed) return false;
         BonusUsed = true;
+        UsedBonusCard = usedCard;
 
         bonusMultiplier = multiplier;
         int before = totalPrice;
@@ -230,6 +235,7 @@ public class AuctionResultUI : MonoBehaviour
         //受け取ったので、次の手紙ではまた使えるようにする
         BonusUsed = false;
         bonusMultiplier = 1f;
+        UsedBonusCard = null;
 
         //チュートリアル：お金を受け取った
         TutorialManager.Complete("get_money");

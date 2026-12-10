@@ -2,18 +2,39 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// オークション結果の手紙の、売上アップのアイテムの行
-/// ・持っている枚数を文字に出す
-/// ・使うボタンを押すと1枚使って、売上の合計を何倍かにする（1通に1回だけ）
+/// オークション結果の手紙の、売上を変えるアイテムの行
+/// ・持っている枚数を「所持 ○」で出す
+/// ・使うボタンを押すと1枚使って、売上の合計を変える
+///   いつも同じ倍率（コインのカード：1.5倍）か、一か八か（2倍か半分）を選べる
+/// ・手紙1通で使えるアイテムは1つだけ（ほかの行も押せなくなる）。受け取ったら次の日にまた使える
 /// この行の一番上の物に付ける
 /// </summary>
 public class AuctionBonusUI : MonoBehaviour
 {
-    [Header("売上アップのカードのデータ（Assets/Data/Card/Coins）")]
+    public enum BonusType
+    {
+        Fixed,    // いつも同じ倍率
+        Gamble,   // 一か八か（成功か失敗）
+    }
+
+    [Header("この行のカードのデータ（Coins や Dice など）")]
     [SerializeField] private ItemCardData bonusCard;
 
-    [Header("売上を何倍にするか")]
+    [Header("効果の種類")]
+    [SerializeField] private BonusType bonusType = BonusType.Fixed;
+
+    [Header("Fixed：売上を何倍にするか")]
     [SerializeField] private float multiplier = 1.5f;
+
+    [Header("Gamble：成功したら何倍・失敗したら何倍・成功する確率（%）")]
+    [SerializeField] private float successMultiplier = 2f;
+    [SerializeField] private float failMultiplier = 0.5f;
+    [Range(0f, 100f)][SerializeField] private float successRate = 50f;
+
+    [Header("使ったときに出す文字（{0} に倍率が入る）")]
+    [SerializeField] private string usedMessage = "コインのカード使用！ ×{0}";
+    [SerializeField] private string successMessage = "大成功！ 売上 ×{0}";
+    [SerializeField] private string failMessage = "失敗… 売上 ×{0}";
 
     [Header("持っている枚数を出す文字")]
     [SerializeField] private Text countText;
@@ -27,9 +48,12 @@ public class AuctionBonusUI : MonoBehaviour
     [Header("使ったあと・持っていないときの行の薄さ（1 がそのまま）")]
     [Range(0f, 1f)][SerializeField] private float disabledAlpha = 0.5f;
 
-    [Header("使ったときの音（任意）")]
+    [Header("音（任意）")]
     [SerializeField] private AudioSource audioSource;
+    [Tooltip("使ったとき（Gamble では成功したとき）")]
     [SerializeField] private AudioClip useSE;
+    [Tooltip("Gamble で失敗したとき")]
+    [SerializeField] private AudioClip failSE;
 
     private CanvasGroup group;
 
@@ -47,13 +71,25 @@ public class AuctionBonusUI : MonoBehaviour
 
         if (countText != null) countText.text = "所持 " + count;
 
-        // 持っていて、まだ使っていないときだけ押せる
+        // 持っていて、この手紙でまだ何も使っていないときだけ押せる
         bool canUse = count > 0 && !used;
         if (useButton != null) useButton.interactable = canUse;
         group.alpha = canUse ? 1f : disabledAlpha;
 
-        // 使ったら文字を出す（新しい手紙では消す）
-        if (messageText != null) messageText.text = used ? "コインのカード使用！ ×" + multiplier : "";
+        // この行のアイテムを使ったときだけ文字を出す（受け取ったら消える）
+        if (messageText != null)
+        {
+            bool mine = used && result.UsedBonusCard == bonusCard;
+            messageText.text = mine ? MakeMessage(result.BonusMultiplier) : "";
+        }
+    }
+
+    // 使ったときの文字を作る
+    private string MakeMessage(float m)
+    {
+        string format = usedMessage;
+        if (bonusType == BonusType.Gamble) format = m >= 1f ? successMessage : failMessage;
+        return string.Format(format, m);
     }
 
     /// <summary>
@@ -65,7 +101,17 @@ public class AuctionBonusUI : MonoBehaviour
         if (result == null || result.BonusUsed) return;
         if (!ShopItemBag.Use(bonusCard)) return;   // 持っていない
 
-        result.ApplyMultiplier(multiplier);
-        if (audioSource != null && useSE != null) audioSource.PlayOneShot(useSE);
+        float m = multiplier;
+        bool success = true;
+        if (bonusType == BonusType.Gamble)
+        {
+            success = Random.Range(0f, 100f) < successRate;
+            m = success ? successMultiplier : failMultiplier;
+        }
+
+        result.ApplyMultiplier(m, bonusCard);
+
+        AudioClip clip = success ? useSE : failSE;
+        if (audioSource != null && clip != null) audioSource.PlayOneShot(clip);
     }
 }
