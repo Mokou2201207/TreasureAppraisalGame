@@ -18,6 +18,9 @@ public class ShopCardSpawner : MonoBehaviour
     [Header("売る可能性のあるアイテム全部")]
     [SerializeField] private List<ItemCardData> allCards = new List<ItemCardData>();
 
+    [Header("チュートリアル中に並べるカード（空なら Coins・HaveCard+1・Negotiation・Shuffle を名前で探す）")]
+    [SerializeField] private List<ItemCardData> tutorialCards = new List<ItemCardData>();
+
     [Header("一日の枚数（最低1・最大8・平均5）")]
     [SerializeField] private int minCount = 1;
     [SerializeField] private int maxCount = 8;
@@ -44,6 +47,12 @@ public class ShopCardSpawner : MonoBehaviour
     // 次に店を開いたとき、枚数を決め直すかどうか
     private static bool needsRoll = true;
 
+    // チュートリアル用の並びを、もう出したか（1回だけ出す）
+    private static bool tutorialLineupDone;
+
+    // チュートリアル用のカードの名前（tutorialCards が空のときに使う）
+    private static readonly string[] TutorialCardNames = { "Coins", "HaveCard+1", "Negotiation", "Shuffle" };
+
     // 今日並べるアイテム
     private readonly List<ItemCardData> todayCards = new List<ItemCardData>();
 
@@ -66,12 +75,51 @@ public class ShopCardSpawner : MonoBehaviour
     /// </summary>
     public void Refresh()
     {
-        if (needsRoll)
+        // チュートリアル中は、決まった4枚を並べる（1回だけ）
+        if (TutorialManager.IsRunning && !tutorialLineupDone)
+        {
+            SetTutorialLineup();
+            tutorialLineupDone = true;
+            needsRoll = false;
+        }
+        else if (needsRoll)
         {
             RollToday();
             needsRoll = false;
         }
         Rebuild();
+    }
+
+    // チュートリアル用の並び（Coins・HaveCard+1・Negotiation・Shuffle）
+    private void SetTutorialLineup()
+    {
+        todayCards.Clear();
+        todayPurchased.Clear();
+
+        List<ItemCardData> cards = new List<ItemCardData>();
+        if (tutorialCards.Count > 0)
+        {
+            foreach (ItemCardData card in tutorialCards)
+            {
+                if (card != null) cards.Add(card);
+            }
+        }
+        else
+        {
+            // 名前で、売る可能性のあるアイテムの中から探す
+            foreach (string cardName in TutorialCardNames)
+            {
+                ItemCardData card = allCards.Find(c => c != null && c.name == cardName);
+                if (card != null) cards.Add(card);
+                else Debug.LogWarning("[ShopCardSpawner] チュートリアル用のカード「" + cardName + "」が allCards にありません。", this);
+            }
+        }
+
+        foreach (ItemCardData card in cards)
+        {
+            todayCards.Add(card);
+            todayPurchased.Add(false);
+        }
     }
 
     /// <summary>

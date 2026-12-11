@@ -193,6 +193,9 @@ public class BedSleep : MonoBehaviour
         //新しい日になったので、屋台が来るかをランダムに決める
         StallManager.RollForNewDay();
 
+        //新しい日になったので、お店の人が来るかを決め直す
+        ShopkeeperVisit.RollForNewDay();
+
         //前の日に出品したお宝を売って、結果を作る（ポストで受け取る）
         if (AuctionManager.Instance != null) AuctionManager.Instance.ResolveAuctions();
 
