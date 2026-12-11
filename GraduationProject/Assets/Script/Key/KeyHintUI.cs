@@ -72,6 +72,9 @@ public class KeyHintUI : MonoBehaviour
     {
         target = null;
 
+        // お店（店員さんの商品）を開いている
+        if (ShopkeeperShop.IsShopOpenNow) return "ShopOpen";
+
         if (inventoryUI == null) inventoryUI = FindObjectOfType<InventoryUI>();
         if (inventoryUI != null && inventoryUI.IsOpen) return "Inventory";
         if (AuctionBoardUI.Instance != null && AuctionBoardUI.Instance.IsOpen) return "BoardOpen";
@@ -394,6 +397,10 @@ public class KeyHintUI : MonoBehaviour
                 break;
             case "BoardOpen":
                 AddRow("閉じる", escKeyIcon);
+                break;
+            case "ShopOpen":
+                AddRow("選ぶ", leftClickIcon);
+                AddRow("戻る", escKeyIcon);
                 break;
         }
     }

@@ -38,11 +38,11 @@ public class ItemBagUI : MonoBehaviour
     [Header("右下の手（空なら BagUI の中の Img_BagHand を探す）")]
     [SerializeField] private RectTransform bagHand;
     [Tooltip("上下にゆれる大きさ")]
-    [SerializeField] private float handBobHeight = 8f;
+    [SerializeField] private float handBobHeight = 3f;
     [Tooltip("ゆれる速さ")]
-    [SerializeField] private float handBobSpeed = 1.6f;
+    [SerializeField] private float handBobSpeed = 1.2f;
     [Tooltip("かたむく角度")]
-    [SerializeField] private float handTiltAngle = 2.5f;
+    [SerializeField] private float handTiltAngle = 0.8f;
 
     [Header("選んだカードを出す場所（空なら「使う」ボタンの上に自動で作る）")]
     [SerializeField] private RectTransform heldCardPoint;
@@ -112,8 +112,19 @@ public class ItemBagUI : MonoBehaviour
     private float resultUntil = -1f;  // この時間までは、使った結果を出したままにする
     private string resultMessage = "";
 
+    private bool initialized;
+
     private void Start()
     {
+        Init();
+    }
+
+    // 最初の準備（このオブジェクトが非表示で Start が呼ばれないときは、見張り役から呼ぶ）
+    private void Init()
+    {
+        if (initialized) return;
+        initialized = true;
+
         FindUI();
         if (bagPanel != null && transform.IsChildOf(bagPanel.transform))
         {
@@ -126,6 +137,14 @@ public class ItemBagUI : MonoBehaviour
 
     private void Update()
     {
+        Tick();
+    }
+
+    // 毎フレームの処理（非表示のときは、見張り役が代わりに呼ぶ）
+    private void Tick()
+    {
+        Init();
+
         if (Input.GetKeyDown(openKey))
         {
             if (IsBagOpenNow) Close();
@@ -183,6 +202,43 @@ public class ItemBagUI : MonoBehaviour
     private void LateUpdate()
     {
         BlockEscape = false;
+    }
+
+    // ───────── オブジェクトが非表示でも動くようにする見張り役 ─────────
+    // スクリプトが付いているオブジェクトがオフだと Update が止まるので、
+    // ゲームが始まったら見張り役を作り、オフのときだけ代わりに毎フレーム動かす
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void CreateRunner()
+    {
+        GameObject go = new GameObject("ItemBagUI_Runner");
+        go.hideFlags = HideFlags.HideInHierarchy;
+        DontDestroyOnLoad(go);
+        go.AddComponent<Runner>();
+    }
+
+    private class Runner : MonoBehaviour
+    {
+        private ItemBagUI target;
+        private float nextSearch;
+
+        private void Update()
+        {
+            // シーンから探す（オフの物も含める。探しすぎないように1秒に1回まで）
+            if (target == null && Time.unscaledTime >= nextSearch)
+            {
+                nextSearch = Time.unscaledTime + 1f;
+                ItemBagUI[] found = FindObjectsOfType<ItemBagUI>(true);
+                if (found.Length > 0) target = found[0];
+            }
+
+            // オンのときは自分で動くので、オフのときだけ代わりに動かす
+            if (target != null && !target.isActiveAndEnabled) target.Tick();
+        }
+
+        private void LateUpdate()
+        {
+            BlockEscape = false;
+        }
     }
 
     // 手と、上に出したカードを、ゆらゆら動かす
@@ -299,7 +355,6 @@ public class ItemBagUI : MonoBehaviour
     {
         FindUI();
         SetPanelVisible(true);
-        bagPanel.transform.SetAsLastSibling();
         IsBagOpenNow = true;
         selected = null;
         selectedIndex = -1;
@@ -667,12 +722,9 @@ public class ItemBagUI : MonoBehaviour
             heldCardPoint.position = buttonRect.position;
             heldCardPoint.anchoredPosition += new Vector2(0f, heldCardHeight);
             heldCardPoint.sizeDelta = Vector2.zero;
+            heldCardPoint.SetAsLastSibling();   // 自動で作ったときだけ、一番前にする（カードが後ろに隠れないように）
         }
-        if (heldCardPoint != null)
-        {
-            heldCardPoint.SetAsLastSibling();   // カードがほかの物の後ろに隠れないように
-            heldBasePos = heldCardPoint.anchoredPosition;
-        }
+        if (heldCardPoint != null) heldBasePos = heldCardPoint.anchoredPosition;
     }
 
     // 名前で探す（大文字・小文字はちがってもよい）
