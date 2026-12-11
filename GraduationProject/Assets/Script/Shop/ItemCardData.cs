@@ -56,9 +56,9 @@ public class ItemCardData : ScriptableObject
                 case ItemEffect.InterestDown:
                 case ItemEffect.Refund:
                 case ItemEffect.Roulette: return "ここで使えます";
-                case ItemEffect.Shuffle: return "お店で使います";
+                case ItemEffect.Shuffle: return "ここでは使えれません";
                 case ItemEffect.SalesUp:
-                case ItemEffect.Gamble: return "オークションの手紙で使います";
+                case ItemEffect.Gamble: return "ここでは使えれません";
                 default: return "まだ使えません";
             }
         }

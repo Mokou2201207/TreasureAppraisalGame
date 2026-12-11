@@ -492,6 +492,9 @@ public class ItemBagUI : MonoBehaviour
     {
         if (index < 0 || index >= slots.Count) return;
 
+        // カードをクリックしたら、使った結果の表示（5秒）は終わりにして、説明とボタンの文字を更新する
+        resultUntil = -1f;
+
         // 上に出しているカードをもう一度クリックしたら、列に戻す
         if (index == selectedIndex)
         {
