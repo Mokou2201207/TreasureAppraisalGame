@@ -39,6 +39,15 @@ public class TutorialMasage : MonoBehaviour
     private CanvasGroup canvasGroup;
     //消している途中か（ボタンを2回押しても大丈夫なように）
     private bool isClosing = false;
+
+    [Header("ボタンの音（AudioSource は空なら自動で作る）※AI担当"), SerializeField]
+    private AudioSource audioSource;
+    [Header("「次へ」を押したときの音"), SerializeField]
+    private AudioClip nextSE;
+    [Header("「チュートリアルへ」を押したときの音（空なら次へと同じ音）"), SerializeField]
+    private AudioClip tutorialSE;
+    [Header("「スキップ」を押したときの音（空なら次へと同じ音）"), SerializeField]
+    private AudioClip skipSE;
     /// <summary>
     /// ゲームが始まったら、非表示にしてある TutorialConfirmUI を自動で表示する
     /// （エディタでは邪魔なので非表示にしておいてよい）※AI担当
@@ -172,6 +181,7 @@ public class TutorialMasage : MonoBehaviour
     /// </summary>
     public void NextButton()
     {
+        PlaySE(nextSE);
         StartTextCount++;
         StartText();
     }
@@ -181,6 +191,8 @@ public class TutorialMasage : MonoBehaviour
     /// </summary>
     public void SkipButton()
     {
+        if (isClosing) return;
+        PlaySE(skipSE != null ? skipSE : nextSE);
         //画面を閉じる
         CloseMessage();
     }
@@ -190,11 +202,32 @@ public class TutorialMasage : MonoBehaviour
     /// </summary>
     public void TutorialNextButton()
     {
+        if (isClosing) return;
+        PlaySE(tutorialSE != null ? tutorialSE : nextSE);
         //画面を閉じでチュートリアルへ
         if (TutorialManager.Instance != null) TutorialManager.Instance.StartTutorial();
         CloseMessage();
     }
 
+
+    /// <summary>
+    /// ボタンの音を鳴らす※AI担当
+    /// このメッセージは閉じるとオフになり、付いている音も止まってしまうので、
+    /// AudioSource が空のときは、別に音を鳴らす物を作って鳴らす
+    /// </summary>
+    private void PlaySE(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (audioSource == null)
+        {
+            GameObject go = new GameObject("TutorialMessageSE");
+            audioSource = go.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            audioSource.spatialBlend = 0f;   //2D（距離で小さくならない）
+        }
+        audioSource.PlayOneShot(clip);
+    }
 
     /// <summary>
     /// メッセージを閉じるときに呼ぶ

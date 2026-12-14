@@ -53,6 +53,9 @@ public class RadioMusic : MonoBehaviour
     private Coroutine switchCoroutine;
     // ラジオがついているかどうか
     [SerializeField]private bool isPowerOn = true;
+
+    [Header("ゲーム開始時にラジオをつけておくか（オフなら最初は鳴らさない）"), SerializeField]
+    private bool startPowerOn = false;
     public bool IsPowerOn => isPowerOn;
     public float InteractDistance => GetInteractDistance();
 
@@ -89,9 +92,13 @@ public class RadioMusic : MonoBehaviour
             return;
         }
 
-        // 最初の曲はランダムに選ぶ
+        // 最初の曲はランダムに選ぶ（つけたときに流れる曲）
         currentIndex = Random.Range(0, bgmClips.Length);
-        PlayCurrent();
+
+        // 最初は鳴らさない（Start Power On にチェックを入れたときだけ流す）
+        isPowerOn = startPowerOn;
+        if (isPowerOn) PlayCurrent();
+        else audioSource.Stop();
     }
 
     // Update is called once per frame

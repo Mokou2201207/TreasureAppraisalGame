@@ -29,6 +29,12 @@ public class MoveWaypoint : MonoBehaviour
     [Header("動き出すのに必要な前との距離の倍率"),SerializeField]
     private float resumeDistanceScale = 1.6f;
 
+    [Header("途中のポイントは、この距離まで近づいたら次へ（止まらずに曲がる）※AI追加"), SerializeField]
+    private float passDistance = 0.8f;
+
+    // 目的地を変えた直後のフレームか（古い残り距離で、すぐ次へ進まないようにする）
+    private bool justSetDestination = false;
+
     //今たどっているルート
     private Transform[] route;
 
@@ -133,6 +139,13 @@ public class MoveWaypoint : MonoBehaviour
             if (agent.pathPending)
                 return;
 
+            // 目的地を変えた直後の1フレームは、残り距離が古いことがあるので待つ
+            if (justSetDestination)
+            {
+                justSetDestination = false;
+                return;
+            }
+
             // 経路が確定したらフラグをON
             if (!isMoving && agent.hasPath)
             {
@@ -140,7 +153,9 @@ public class MoveWaypoint : MonoBehaviour
             }
 
             // 移動中かつ目的地に到着したら次のPointへ
-            float arrivalDistance = Mathf.Max(agent.stoppingDistance, 0.25f);
+            // 途中のポイントは少し手前で次へ切り替えて、止まらずに歩き続ける
+            bool isFinalPoint = (currentIndex - 1) >= stopIndex;
+            float arrivalDistance = isFinalPoint ? Mathf.Max(agent.stoppingDistance, 0.25f) : Mathf.Max(passDistance, agent.stoppingDistance);
             if (isMoving && agent.remainingDistance <= arrivalDistance)
             {
                 // 会計が終わり、最後のポイント（出口）に到着した場合は削除する
@@ -290,8 +305,14 @@ public class MoveWaypoint : MonoBehaviour
             return;
         }
 
+        // 最後に止まるポイントだけブレーキをかける（途中のポイントで減速して止まらないように）
+        agent.autoBraking = currentIndex >= stopIndex;
+
         agent.destination = route[currentIndex].position;
-        isMoving = false;
+
+        // 歩いている途中で次のポイントに切り替えたときは、歩くアニメーションのままにする
+        // （ここで止まった扱いにすると、一瞬だけ Idle になってアニメーションがおかしくなる）
+        justSetDestination = true;
         currentIndex++;
     }
 
