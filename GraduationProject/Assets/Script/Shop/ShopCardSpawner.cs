@@ -71,6 +71,15 @@ public class ShopCardSpawner : MonoBehaviour
     }
 
     /// <summary>
+    /// 最初からやり直すときに呼ぶ（並びを決め直し、チュートリアル用の並びも出していないことにする）
+    /// </summary>
+    public static void ResetAll()
+    {
+        needsRoll = true;
+        tutorialLineupDone = false;
+    }
+
+    /// <summary>
     /// 店員さんを開いたときに呼ぶ（カードを並べ直す）
     /// </summary>
     public void Refresh()

@@ -4,6 +4,8 @@ using UnityEngine;
 /// お店の人（店員さん）が、今日来ているかを決める
 /// ・ふだんは、新しい日になるたびに 40% の確率で来る
 /// ・チュートリアル中は、1日目は絶対に来ない。2日目は絶対に来る
+/// ・返済日は来ない
+/// ・新しい日になるたびに、お店の商品の並びも新しくする
 /// 来ていない日は、店員さんの見た目と当たり判定を消す（オブジェクトはオフにしないので、このスクリプトは止まらない）
 /// 店員さん本体か、いつも表示されている物に付ける
 /// </summary>
@@ -33,6 +35,9 @@ public class ShopkeeperVisit : MonoBehaviour
     {
         DayNumber++;
         needsRoll = true;
+
+        // お店の人が来るたびに、商品の並びを新しくする（次にお店を開いたときに決め直す）
+        ShopCardSpawner.RollForNewDay();
     }
 
     /// <summary>
@@ -66,6 +71,9 @@ public class ShopkeeperVisit : MonoBehaviour
             if (DayNumber <= 1) TodayHere = false;
             else if (DayNumber == 2) TodayHere = true;
         }
+
+        // 返済日は来ない（ほかの決まりより優先）
+        if (DayManager.Instance != null && DayManager.Instance.IsRepaymentDay) TodayHere = false;
 
         if (shownState != TodayHere)
         {

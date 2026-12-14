@@ -185,6 +185,9 @@ public class GameOverSequence : MonoBehaviour
         DestroyRoot(ReputationManager.Instance);
         DestroyRoot(InventoryManager.Instance);
 
+        //お店の人・お店の並び・持っているカードを戻して、歓迎の言葉とチュートリアルの確認はとばす※AI追加
+        GameRestart.ResetForNewGame();
+
         SceneManager.LoadScene(titleSceneName);
     }
 

@@ -158,6 +158,9 @@ public class RepaymentUI : MonoBehaviour
             AuctionManager.Instance.TakeResults();
         }
 
+        //お店の人・お店の並び・持っているカードを戻して、歓迎の言葉とチュートリアルの確認はとばす※AI追加
+        GameRestart.ResetForNewGame();
+
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 

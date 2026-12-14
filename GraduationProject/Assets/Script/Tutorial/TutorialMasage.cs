@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 /// <summary>
 /// チュートリアルをするかどうかのメッセージ※最初の歓迎の言葉もここに入ります
 /// </summary>
@@ -48,16 +49,52 @@ public class TutorialMasage : MonoBehaviour
     private AudioClip tutorialSE;
     [Header("「スキップ」を押したときの音（空なら次へと同じ音）"), SerializeField]
     private AudioClip skipSE;
+    //歓迎の言葉とチュートリアルの確認を、もう出したか（ゲームを起動して1回だけ出す。
+    //ほかのシーンから MainScene に戻ったときや、ゲームオーバーでやり直したときは出さない）
+    private static bool welcomeDone = false;
+
     /// <summary>
-    /// ゲームが始まったら、非表示にしてある TutorialConfirmUI を自動で表示する
-    /// （エディタでは邪魔なので非表示にしておいてよい）※AI担当
+    /// 次にゲームを始めたとき、歓迎の言葉とチュートリアルの確認をとばす※AI担当
+    /// （ゲームオーバーでやり直すときに呼ぶ）
     /// </summary>
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void ShowOnGameStart()
+    public static void SkipNextWelcome()
+    {
+        welcomeDone = true;
+    }
+
+    /// <summary>
+    /// ゲームが始まる前に、シーンを読み込んだときの処理を登録する※AI担当
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterSceneLoaded()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    /// <summary>
+    /// シーンを読み込んだら、非表示にしてある TutorialConfirmUI を表示する※AI担当
+    /// （エディタでは邪魔なので非表示にしておいてよい）
+    /// 出すのはゲームを起動して最初の1回だけ。2回目からは（ゲームオーバーでやり直したときも）表示しないでとばす
+    /// </summary>
+    private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, LoadSceneMode mode)
     {
         //非表示の物も含めて、シーンから探す
-        foreach (TutorialMasage message in FindObjectsOfType<TutorialMasage>(true))
+        TutorialMasage[] messages = FindObjectsOfType<TutorialMasage>(true);
+        if (messages.Length == 0) return;   //このシーンにはメッセージがない（タイトルなど）
+
+        bool skip = welcomeDone;
+        welcomeDone = true;
+
+        foreach (TutorialMasage message in messages)
         {
+            if (skip)
+            {
+                //やり直しのときは出さない（チュートリアルもしない）
+                message.gameObject.SetActive(false);
+                continue;
+            }
+
             //親が非表示でも出るように、親から順に表示する
             Transform t = message.transform;
             while (t != null)

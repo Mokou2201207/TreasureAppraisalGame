@@ -110,22 +110,10 @@ public class StallManager : MonoBehaviour
 
     private void Update()
     {
-        bool inMainScene = SceneManager.GetActiveScene().name == "MainScene";
-        canvasObj.SetActive(inMainScene);
-        if (!inMainScene)
-        {
-            if (shopOpen) CloseShop();
-            return;
-        }
-
-        noticeText.gameObject.SetActive(TodayHasStall && !shopOpen);
-
-        // Gキーで屋台を開く・閉じる
-        if (Input.GetKeyDown(KeyCode.G))
-        {
-            if (shopOpen) CloseShop();
-            else OpenShop();
-        }
+        // 屋台の画面（「屋台が来ています」の文字・Gキーの店）は使わないので、いつも隠しておく※AI変更
+        // （お店はショップの職人さんに変わったため。交渉のお香などの効果の数は、ここでそのまま使う）
+        if (shopOpen) CloseShop();
+        if (canvasObj != null && canvasObj.activeSelf) canvasObj.SetActive(false);
     }
 
     private void OpenShop()
