@@ -160,6 +160,7 @@ public class KeyHintUI : MonoBehaviour
             OpenSignSwitch sign = hit.collider.GetComponentInParent<OpenSignSwitch>();
             if (sign == null) return "None";
             target = sign.gameObject;
+            if (TutorialManager.IsSignLocked) return "SignTutorialLocked";
             if (!sign.isOpen && !sign.CanOpen) return "SignLocked";
             return sign.isOpen ? "SignOpen" : "SignClosed";
         }
@@ -367,6 +368,9 @@ public class KeyHintUI : MonoBehaviour
                 break;
             case "SignClosed":
                 AddRow("看板をOPENにする", leftClickIcon);
+                break;
+            case "SignTutorialLocked":
+                AddRow("今は看板を動かせない", leftClickIcon);
                 break;
             case "SignLocked":
                 AddRow("今日は返済日。お店は開けない", leftClickIcon);

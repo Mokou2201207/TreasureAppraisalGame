@@ -685,8 +685,8 @@ RectTransform:
   - {fileID: 6668050486777150069}
   - {fileID: 2187291079355557608}
   - {fileID: 7825646281986170959}
-  - {fileID: 4575124959066602572}
   - {fileID: 901398994986946063}
+  - {fileID: 4575124959066602572}
   - {fileID: 8247602920981399473}
   - {fileID: 5355645073501328608}
   - {fileID: 7956623934303932746}
@@ -25154,6 +25154,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6e5426dd60998974ba730a41280a9354, type: 2}
   - {fileID: 11400000, guid: fb79feb7142bd8c4ea96a6ac2c6e696c, type: 2}
   - {fileID: 11400000, guid: e0e509eb811f1a64e935ad4b4073ae4f, type: 2}
+  tutorialCards: []
   minCount: 1
   maxCount: 8
   averageCount: 5

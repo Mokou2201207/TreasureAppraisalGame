@@ -367,6 +367,9 @@ public class ItemBagUI : MonoBehaviour
 
         Rebuild();
         PlaySE(openSE);
+
+        // チュートリアル：カードリストを開いた
+        TutorialManager.Complete("open_card");
     }
 
     /// <summary>
@@ -562,6 +565,9 @@ public class ItemBagUI : MonoBehaviour
         }
 
         SelectCard(index, true);
+
+        // チュートリアル：交渉術のカードをクリックして持った
+        if (selected != null && selected.effect == ItemEffect.NegotiationBoost) TutorialManager.Complete("click_card");
         hoverIndex = index;
         Layout(false);
         RefreshInfo();
@@ -637,6 +643,7 @@ public class ItemBagUI : MonoBehaviour
     {
         if (selected == null || !selected.CanUseInBag) return;
         if (!ShopItemBag.Use(selected)) return;
+        ItemCardData usedCard = selected;   // 使ったカード（あとで Rebuild すると selected が消えるため）
 
         string message = "";
 
@@ -671,6 +678,9 @@ public class ItemBagUI : MonoBehaviour
         }
 
         PlaySE(useSE);
+
+        // チュートリアル：交渉術のカードを使った
+        if (usedCard != null && usedCard.effect == ItemEffect.NegotiationBoost) TutorialManager.Complete("use_Card");
         Rebuild();
 
         // 使った結果を、決めた秒数のあいだ出したままにする

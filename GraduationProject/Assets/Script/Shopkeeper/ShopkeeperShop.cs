@@ -42,6 +42,14 @@ public class ShopkeeperShop : MonoBehaviour
     // Escで閉じた同じフレームは、設定画面（ESC）を開かないようにする
     public static bool BlockEscape { get; private set; }
 
+    // 最後にお店を閉じたフレーム（閉じた直後のESCで、設定画面を開かないようにする）
+    public static int LastCloseFrame { get; private set; } = -100;
+
+    /// <summary>
+    /// お店を閉じたばかりか（閉じたフレームと、その次のフレーム）
+    /// </summary>
+    public static bool JustClosed => Time.frameCount - LastCloseFrame <= 1;
+
     private int shopkeeperLayer = -1;
     private Coroutine fadeRoutine;
 
@@ -133,6 +141,9 @@ public class ShopkeeperShop : MonoBehaviour
         onOpenShop?.Invoke();
         PlaySE(openSE);
 
+        //チュートリアル：店員さんに話しかけた
+        TutorialManager.Complete("shop_humanspeak");
+
         // お金の表示（MonayUI）を、店のUIより前に出す（閉じたら元に戻す）
         MonayUIOrder.BringToFront();
 
@@ -147,7 +158,11 @@ public class ShopkeeperShop : MonoBehaviour
         if (!IsShopOpenNow) return;
 
         IsShopOpenNow = false;
+        LastCloseFrame = Time.frameCount;
         PlaySE(closeSE);
+
+        //チュートリアル：お店を出た（カードを買う前に出たときは、まだチェックしない）
+        if (!TutorialManager.IsPending("Shop_buycard")) TutorialManager.Complete("shop_exit");
 
         // お金の表示を、元の順番に戻す
         MonayUIOrder.Restore();

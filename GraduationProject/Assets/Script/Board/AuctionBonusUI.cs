@@ -111,6 +111,9 @@ public class AuctionBonusUI : MonoBehaviour
 
         result.ApplyMultiplier(m, bonusCard);
 
+        // チュートリアル：報酬が1.5倍になるアイテムのボタンを押した
+        if (bonusType == BonusType.Fixed) TutorialManager.Complete("push_bonuspoint");
+
         AudioClip clip = success ? useSE : failSE;
         if (audioSource != null && clip != null) audioSource.PlayOneShot(clip);
     }

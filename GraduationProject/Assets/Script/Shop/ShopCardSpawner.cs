@@ -18,7 +18,7 @@ public class ShopCardSpawner : MonoBehaviour
     [Header("売る可能性のあるアイテム全部")]
     [SerializeField] private List<ItemCardData> allCards = new List<ItemCardData>();
 
-    [Header("チュートリアル中に並べるカード（空なら Coins・HaveCard+1・Negotiation・Shuffle を名前で探す）")]
+    [Header("チュートリアル中に並べるカード（空なら Coins・HaveCard+1・Negotiation を名前で探す）")]
     [SerializeField] private List<ItemCardData> tutorialCards = new List<ItemCardData>();
 
     [Header("一日の枚数（最低1・最大8・平均5）")]
@@ -51,13 +51,16 @@ public class ShopCardSpawner : MonoBehaviour
     private static bool tutorialLineupDone;
 
     // チュートリアル用のカードの名前（tutorialCards が空のときに使う）
-    private static readonly string[] TutorialCardNames = { "Coins", "HaveCard+1", "Negotiation", "Shuffle" };
+    private static readonly string[] TutorialCardNames = { "Coins", "HaveCard+1", "Negotiation" };
 
     // 今日並べるアイテム
     private readonly List<ItemCardData> todayCards = new List<ItemCardData>();
 
     // 今日のカードを、もう買ったかどうか（店を閉じても覚えておく）
     private readonly List<bool> todayPurchased = new List<bool>();
+
+    // 今日のカードが無料か（チュートリアルの最初の並びだけ無料）
+    private readonly List<bool> todayFree = new List<bool>();
 
     // 今並んでいるカード
     private readonly List<ItemCardView> views = new List<ItemCardView>();
@@ -84,7 +87,7 @@ public class ShopCardSpawner : MonoBehaviour
     /// </summary>
     public void Refresh()
     {
-        // チュートリアル中は、決まった4枚を並べる（1回だけ）
+        // チュートリアル中は、決まった3枚を並べる（1回だけ）
         if (TutorialManager.IsRunning && !tutorialLineupDone)
         {
             SetTutorialLineup();
@@ -99,7 +102,7 @@ public class ShopCardSpawner : MonoBehaviour
         Rebuild();
     }
 
-    // チュートリアル用の並び（Coins・HaveCard+1・Negotiation・Shuffle）
+    // チュートリアル用の並び（Coins・HaveCard+1・Negotiation）
     private void SetTutorialLineup()
     {
         todayCards.Clear();
@@ -124,10 +127,13 @@ public class ShopCardSpawner : MonoBehaviour
             }
         }
 
+        // チュートリアルの最初の並びは、無料にする
+        todayFree.Clear();
         foreach (ItemCardData card in cards)
         {
             todayCards.Add(card);
             todayPurchased.Add(false);
+            todayFree.Add(true);
         }
     }
 
@@ -139,7 +145,7 @@ public class ShopCardSpawner : MonoBehaviour
         int total = 0;
         foreach (ItemCardView view in views)
         {
-            if (view != null && view.IsSelected) total += view.Data.price;
+            if (view != null && view.IsSelected) total += view.Price;
         }
         return total;
     }
@@ -197,6 +203,17 @@ public class ShopCardSpawner : MonoBehaviour
         }
 
         OnSelectionChanged();
+
+        // チュートリアル：3種類のカードを買った（並びが3種類より少ないときは、全部買ったら）
+        HashSet<ItemCardData> boughtKinds = new HashSet<ItemCardData>();
+        bool allBought = true;
+        for (int i = 0; i < todayCards.Count; i++)
+        {
+            if (todayPurchased[i]) boughtKinds.Add(todayCards[i]);
+            else allBought = false;
+        }
+        if (boughtKinds.Count >= 3 || allBought) TutorialManager.Complete("Shop_buycard");
+
         return true;
     }
 
@@ -285,6 +302,7 @@ public class ShopCardSpawner : MonoBehaviour
         {
             if (todayPurchased[i]) continue;
             todayCards[i] = allCards[Random.Range(0, allCards.Count)];
+            if (i < todayFree.Count) todayFree[i] = false;   // 入れ替えたカードは、ふつうの値段
         }
 
         // 選んでいたカードもなくして、並べ直す
@@ -295,6 +313,7 @@ public class ShopCardSpawner : MonoBehaviour
     {
         todayCards.Clear();
         todayPurchased.Clear();
+        todayFree.Clear();
 
         int upper = maxCount;
         int count = Mathf.Clamp(Mathf.RoundToInt(Gaussian(averageCount, spread)), minCount, upper);
@@ -305,6 +324,7 @@ public class ShopCardSpawner : MonoBehaviour
             int index = Random.Range(0, allCards.Count);
             todayCards.Add(allCards[index]);
             todayPurchased.Add(false);
+            todayFree.Add(false);
         }
     }
 
@@ -323,7 +343,7 @@ public class ShopCardSpawner : MonoBehaviour
         for (int i = 0; i < todayCards.Count; i++)
         {
             ItemCardView view = Instantiate(cardPrefab, cardParent);
-            view.Setup(todayCards[i], this, todayPurchased[i]);
+            view.Setup(todayCards[i], this, todayPurchased[i], i < todayFree.Count && todayFree[i]);
             views.Add(view);
         }
 

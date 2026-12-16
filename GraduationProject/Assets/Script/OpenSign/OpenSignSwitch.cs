@@ -46,12 +46,16 @@ public class OpenSignSwitch : MonoBehaviour
         //返済日は、お店を開けられない（閉めるのはできる）
         if (!isOpen && !CanOpen) return;
 
+        //チュートリアルで看板を止めている手順の間は、操作できない※AI追加
+        if (TutorialManager.IsSignLocked) return;
+
         nextToggleTime = Time.time + moveTime;
         isOpen = !isOpen;
         animator.SetBool("isOpen", isOpen);
 
         //チュートリアル：看板をOpenにした
         if (isOpen) TutorialManager.Complete("Shop_Open");
+        if (isOpen) TutorialManager.Complete("open_sign");
 
         //チュートリアル：看板をCloseにした
         if (!isOpen) TutorialManager.Complete("shop_close");

@@ -116,6 +116,8 @@ public class AuctionResultUI : MonoBehaviour
 
         //チュートリアル：ポストを開けた
         TutorialManager.Complete("out_post");
+        //open_post は、その手順が出ているときだけ（1日目の手紙で先にチェックが付かないように）
+        if (TutorialManager.IsInCurrentStep("open_post")) TutorialManager.Complete("open_post");
 
         //前に並べた行を消す
         if (rowParent != null)
@@ -223,9 +225,24 @@ public class AuctionResultUI : MonoBehaviour
     /// <summary>
     /// 売上を受け取って、手紙を閉じる処理（受け取るボタンから呼ぶ）
     /// </summary>
+    /// <summary>
+    /// チュートリアルで「報酬が1.5倍のアイテムを使う」手順の間は、まだ受け取れない※AI追加
+    /// </summary>
+    private bool IsReceiveLockedByTutorial =>
+        TutorialManager.IsInCurrentStep("push_bonuspoint") && TutorialManager.IsPending("push_bonuspoint");
+
+    private void Update()
+    {
+        //アイテムを使うまでは、受け取るボタンを押せない見た目にする
+        if (receiveButton != null && IsOpen) receiveButton.interactable = !IsReceiveLockedByTutorial;
+    }
+
     public void Receive()
     {
         if (!IsOpen) return;
+
+        //チュートリアル：1.5倍のアイテムを使うまでは受け取れない
+        if (IsReceiveLockedByTutorial) return;
 
         //結果を取り出して、売上の合計をお金に足す
         if (AuctionManager.Instance != null) AuctionManager.Instance.TakeResults();

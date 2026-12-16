@@ -45,6 +45,9 @@ public class TutorialStep
     [Tooltip("この手順を出す前に待つこと。待っている間は、チュートリアルの画面を隠す")]
     public TutorialWait waitUntil = TutorialWait.None;
 
+    [Tooltip("この手順の間は、看板（Open/Close）を操作できないようにする")]
+    public bool lockSign = false;
+
     [Tooltip("出してから何秒で画面を隠すか（0 なら隠さない）。チェックが付いたら、また出す")]
     public float hideAfterSeconds = 0f;
 
@@ -114,10 +117,19 @@ public class TutorialManager : MonoBehaviour
     private static readonly HashSet<GameObject> highlighted = new HashSet<GameObject>();
     public static bool IsHighlighted(GameObject go) { return go != null && highlighted.Contains(go); }
 
+    // 今の手順で、看板を操作できないようにしているか（OpenSignSwitch が見る）
+    public static bool IsSignLocked =>
+        Instance != null && IsRunning && Instance.CurrentStep != null && Instance.CurrentStep.lockSign;
+
     // チュートリアル中かどうか
     public static bool IsRunning => Instance != null && Instance.currentIndex >= 0 && Instance.currentIndex < Instance.steps.Count;
 
     private readonly HashSet<string> doneIds = new HashSet<string>();
+    // 一度でもできた合図（古いチェックを消しても、こちらは消さない）
+    // 「まだやっていないか」（IsPending・交渉のロック）は、こちらで見る
+    private readonly HashSet<string> everDoneIds = new HashSet<string>();
+    // それぞれの合図が、何番目の手順のときにできたか（古いチェックを消すため）
+    private readonly Dictionary<string, int> doneAtStep = new Dictionary<string, int>();
     private readonly List<TutorialRow> rows = new List<TutorialRow>();
     private readonly List<Outline> outlines = new List<Outline>();
     private int currentIndex = -1;
@@ -164,6 +176,8 @@ public class TutorialManager : MonoBehaviour
         waiting = false;
         hideRoutine = null;
         doneIds.Clear();
+        everDoneIds.Clear();
+        doneAtStep.Clear();
         currentIndex = -1;
         NextStep();
     }
@@ -197,7 +211,7 @@ public class TutorialManager : MonoBehaviour
             if (Instance == null || !IsRunning) return false;
             foreach (string id in Instance.negotiationLockIds)
             {
-                if (!string.IsNullOrEmpty(id) && !Instance.doneIds.Contains(id)) return true;
+                if (!string.IsNullOrEmpty(id) && !Instance.everDoneIds.Contains(id)) return true;
             }
             return false;
         }
@@ -220,7 +234,7 @@ public class TutorialManager : MonoBehaviour
     /// </summary>
     public static bool IsPending(string id)
     {
-        return Instance != null && IsRunning && !Instance.doneIds.Contains(id);
+        return Instance != null && IsRunning && !Instance.everDoneIds.Contains(id);
     }
 
     /// <summary>
@@ -244,7 +258,9 @@ public class TutorialManager : MonoBehaviour
     public void CompleteTask(string id)
     {
         if (string.IsNullOrEmpty(id)) return;
+        everDoneIds.Add(id);
         if (!doneIds.Add(id)) return;   // もうできている
+        doneAtStep[id] = currentIndex;
 
         TutorialStep step = CurrentStep;
         if (step == null) return;       // 先にやっておいた分は覚えておき、その手順が来たらチェック済みにする
@@ -330,10 +346,50 @@ public class TutorialManager : MonoBehaviour
         NextStep();
     }
 
+    /// <summary>
+    /// この手順の番号より前にできた合図を、できていないことにする
+    /// </summary>
+    private void ClearOldDone(int keepFromStep)
+    {
+        if (currentIndex < 0 || currentIndex >= steps.Count) return;
+
+        foreach (TutorialTask task in steps[currentIndex].tasks)
+        {
+            string id = task.id;
+            if (string.IsNullOrEmpty(id)) continue;
+            if (!doneAtStep.TryGetValue(id, out int doneStep)) continue;
+            if (doneStep >= keepFromStep) continue;          // すぐ前の手順のあいだにやった分は残す
+            if (!UsedInEarlierStep(id, currentIndex)) continue;   // この手順で初めて出てくる合図は残す
+
+            doneIds.Remove(id);
+            doneAtStep.Remove(id);
+        }
+    }
+
+    /// <summary>
+    /// この合図が、前の手順のチェック項目にも入っているか
+    /// </summary>
+    private bool UsedInEarlierStep(string id, int stepIndex)
+    {
+        for (int i = 0; i < stepIndex && i < steps.Count; i++)
+        {
+            foreach (TutorialTask task in steps[i].tasks)
+            {
+                if (task.id == id) return true;
+            }
+        }
+        return false;
+    }
+
     private void NextStep()
     {
         ClearHighlight();
         currentIndex++;
+
+        // 前の手順でも使った合図（get_money など）は、古いチェックを消す（もう一度やらないとチェックが付かない）
+        // ・すぐ前の手順のあいだに先にやっておいた分は、そのまま残す
+        // ・この手順で初めて出てくる合図（time_finish など）は、前にできていてもそのまま残す
+        ClearOldDone(currentIndex - 1);
 
         if (currentIndex >= steps.Count)
         {

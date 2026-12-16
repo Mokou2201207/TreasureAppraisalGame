@@ -8620,6 +8620,7 @@ MonoBehaviour:
   steps:
   - title: "\u770B\u677F\u3092Open\u306B\u3057\u3088\u3046\uFF01"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: 529de8943f8ca26409b1ca642d5c8c46, type: 3}
     tasks:
@@ -8630,6 +8631,7 @@ MonoBehaviour:
       hint: "\u5DE6\u30AF\u30EA\u30C3\u30AF\u3067\u770B\u677F\u3092Open"
   - title: "\u304A\u5BA2\u3055\u3093\u304B\u3089\u304A\u5B9D\u3092\u898B\u305B\u3066\u3082\u3089\u304A\u3046\uFF01"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: 9d62a1c652b186147a71f0a12968da04, type: 3}
     tasks:
@@ -8650,6 +8652,7 @@ MonoBehaviour:
       hint: "\u5DE6\u30AF\u30EA\u30C3\u30AF\u3067\u304A\u5B9D\u3092\u30C9\u30ED\u30C3\u30D7"
   - title: "\u304A\u5B9D\u3092\u9451\u5B9A\u3057\u3066\u307F\u3088\u3046\u3002"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: 8c9a50eb98ccefd4bae79c9997b28833, type: 3}
     tasks:
@@ -8668,6 +8671,7 @@ MonoBehaviour:
       hint: 
   - title: "\u30C1\u30A7\u30C3\u30AF\u30DE\u30FC\u30AF\u3092\u3064\u3051\u3066\u307F\u3088\u3046"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: bd98edc802c3922468e7ebe885db7849, type: 3}
     tasks:
@@ -8677,6 +8681,7 @@ MonoBehaviour:
       hint: 
   - title: "\u5024\u6BB5\u306E\u4EA4\u6E09\u3057\u3066\u307F\u3088\u3046."
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: 7327289ef43899947b0411a08370b1fb, type: 3}
     tasks:
@@ -8694,6 +8699,7 @@ MonoBehaviour:
       hint: 
   - title: "\u6642\u9593\u304C21\u6642\u306B\u306A\u308B\u307E\u3067\u5546\u58F2\u3092\u7D9A\u3051\u3088\u3046"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 10
     photo: {fileID: 21300000, guid: 25c24a5d0c375a64182fcd20ef8ee25f, type: 3}
     tasks:
@@ -8703,6 +8709,7 @@ MonoBehaviour:
       hint: 
   - title: "\u8CB7\u3044\u53D6\u3063\u305F\u3082\u306E\u3092\u30AA\u30FC\u30AF\u30B7\u30E7\u30F3\u306B\u51FA\u305D\u3046\u3002"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: f72f845b54d61054bbc686ad598d571a, type: 3}
     tasks:
@@ -8725,6 +8732,7 @@ MonoBehaviour:
       hint: 
   - title: "\u304A\u5E97\u3092\u9589\u5E97\u3057\u3088\u3046\u3002"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: 9ca5f68d90031c249b6f416ab3190e71, type: 3}
     tasks:
@@ -8739,6 +8747,7 @@ MonoBehaviour:
       hint: "\u5DE6\u30AF\u30EA\u30C3\u30AF\u3067\u9589\u3058\u308B\u3002"
   - title: "\u81EA\u5206\u306E\u30D9\u30C3\u30C8\u3067\u4E00\u65E5\u3092\u7D42\u308F\u3089\u305B\u3088\u3046\u3002"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: fea5da47463aa7c4e831ae6b5c0c7099, type: 3}
     tasks:
@@ -8749,6 +8758,7 @@ MonoBehaviour:
       hint: "\u5DE6\u30AF\u30EA\u30C3\u30AF\u3067\u30D9\u30C3\u30C8\u306B\u5165\u308B\u3002"
   - title: "\u6628\u65E5\u51FA\u3057\u305F\u30AA\u30FC\u30AF\u30B7\u30E7\u30F3\u306E\u7D50\u679C\u3092\u898B\u306B\u884C\u3053\u3046\u3002"
     waitUntil: 0
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: b3e74d23c20d4fe44a07785c7af7c539, type: 3}
     tasks:
@@ -8761,8 +8771,46 @@ MonoBehaviour:
       label: "\u304A\u91D1\u3092\u53D7\u3051\u53D6\u308D\u3046\u203B\u53D7\u3051\u53D6\u308B\u30DC\u30BF\u30F3\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
       targets: []
       hint: 
+  - title: "Shop\u306E\u5C4B\u53F0\u3092\u898B\u306B\u884C\u3053\u3046\u3002"
+    waitUntil: 0
+    lockSign: 1
+    hideAfterSeconds: 0
+    photo: {fileID: 21300000, guid: 8a6f383c222a68f45881fd1f24b21ef2, type: 3}
+    tasks:
+    - id: shop_humanspeak
+      label: "\u5E97\u54E1\u306B\u8A71\u304B\u3051\u3066\u307F\u3088\u3046\u3002"
+      targets:
+      - {fileID: 1266563338}
+      hint: "\u5DE6\u30AF\u30EA\u30C3\u30AF\u3067\u5546\u54C1\u3092\u898B\u308B\u3002"
+    - id: Shop_buycard
+      label: "\u4E09\u7A2E\u985E\u306Ecard\u8CB7\u3063\u3066\u307F\u3088\u3046\u3002"
+      targets: []
+      hint: 
+    - id: shop_exit
+      label: "ESC\u304B\u5DE6\u4E0A\xD7\u3092\u62BC\u3057\u3066\u304A\u5E97\u3092\u51FA\u3088\u3046"
+      targets: []
+      hint: 
+  - title: "\u30AB\u30FC\u30C9\u3092\u4F7F\u7528\u3057\u3088\u3046\u3002"
+    waitUntil: 0
+    lockSign: 1
+    hideAfterSeconds: 0
+    photo: {fileID: 21300000, guid: 2fb01ee58ffa833408e5f2eabc4a01c9, type: 3}
+    tasks:
+    - id: open_card
+      label: "C\u30AD\u30FC\u3092\u62BC\u3057\u3066\u30AB\u30FC\u30C9\u30EA\u30B9\u30C8\u3092\u958B\u3053\u3046\u3002"
+      targets: []
+      hint: 
+    - id: click_card
+      label: "\u30A2\u30A4\u30C6\u30E0\u540D:\u4EA4\u6E09\u8853\u3092\u4F7F\u7528\u3057\u3088\u3046\u3002\u203B\u30AB\u30FC\u30C9\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3088\u3046\u3002"
+      targets: []
+      hint: 
+    - id: use_Card
+      label: "\"\u3053\u3053\u3067\u4F7F\u3044\u307E\u3059\"\u30DC\u30BF\u30F3\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3088\u3046\u3002"
+      targets: []
+      hint: 
   - title: "\u501F\u91D1\u3092\u8FD4\u3057\u306B\u884C\u3053\u3046\u3002"
     waitUntil: 1
+    lockSign: 0
     hideAfterSeconds: 0
     photo: {fileID: 21300000, guid: 0613b4a8be72ba248b5f1ca1b4aecedc, type: 3}
     tasks:

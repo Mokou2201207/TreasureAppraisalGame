@@ -37,6 +37,9 @@ public class ItemCardView : MonoBehaviour, IPointerClickHandler
 
     public ItemCardData Data { get; private set; }
 
+    // このカードの値段（無料のときは 0）
+    public int Price { get; private set; }
+
     // 選択中かどうか
     public bool IsSelected { get; private set; }
 
@@ -60,15 +63,16 @@ public class ItemCardView : MonoBehaviour, IPointerClickHandler
     /// <summary>
     /// アイテムのデータを、カードに表示する
     /// </summary>
-    public void Setup(ItemCardData data, ShopCardSpawner spawner, bool purchased)
+    public void Setup(ItemCardData data, ShopCardSpawner spawner, bool purchased, bool free = false)
     {
         Data = data;
         owner = spawner;
+        Price = free ? 0 : data.price;
 
         if (iconImage != null) iconImage.sprite = data.icon;
         if (nameText != null) nameText.text = data.itemName;
         if (explanationText != null) explanationText.text = data.explanation;
-        if (moneyText != null) moneyText.text = data.price + "$";
+        if (moneyText != null) moneyText.text = free ? "無料" : data.price + "$";
 
         IsSelected = false;
         IsPurchased = purchased;
