@@ -191,6 +191,51 @@ PrefabInstance:
       propertyPath: inspectionManager
       value: 
       objectReference: {fileID: 1929138403}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[0].scratchText
+      value: "\u50B7"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[1].scratchText
+      value: "\u50B7"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[2].scratchText
+      value: "\u50B7"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[0].original1Text
+      value: "\u91D1\u7D99\u304E"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[0].original2Text
+      value: "\u9306"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[1].original1Text
+      value: "\u66F8\u304D\u8DB3\u3055\u308C\u3066\u3044\u308B"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[1].original2Text
+      value: "\u7D75\u304C\u7E4B\u304C\u3063\u3066\u306A\u3044"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[2].original1Text
+      value: "\u30D2\u30C8\u30C7"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: pages.Array.data[2].original2Text
+      value: "\u65B0\u3057\u3044\u5370"
+      objectReference: {fileID: 0}
     - target: {fileID: 1179377519333602863, guid: 799aad07603a4ce4a973afa4f068e98b,
         type: 3}
       propertyPath: car
@@ -211,6 +256,11 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 975813545}
+    - target: {fileID: 4030702174835229055, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4558798400804919197, guid: 799aad07603a4ce4a973afa4f068e98b,
         type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target

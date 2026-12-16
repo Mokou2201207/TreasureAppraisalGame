@@ -18,6 +18,13 @@ public class TreasureBookPage
     [Tooltip("見た目の写真2（Img_original2）")]
     public Sprite original2Image;
 
+    [Tooltip("傷の写真の上の文字（Txt_Scratch）。空なら変えない")]
+    public string scratchText;
+    [Tooltip("見た目の写真1の上の文字（Txt_original2 に入る）。空なら変えない")]
+    public string original1Text;
+    [Tooltip("見た目の写真2の上の文字（Txt_original1 に入る）。空なら変えない")]
+    public string original2Text;
+
     [Tooltip("お宝の情報（Txt_Information）。空なら変えない")]
     [TextArea(2, 5)]
     public string information;
@@ -169,6 +176,12 @@ public class TreasureBookUI : MonoBehaviour
                 SetImage("Img_scratch", page.scratchImage);
                 SetImage("Img_original1", page.original1Image);
                 SetImage("Img_original2", page.original2Image);
+
+                //写真の上の文字（傷・見た目1・見た目2）
+                SetText("Txt_Scratch", page.scratchText);
+                //図鑑の中では Txt_original1 と Txt_original2 の置き場所が写真と逆なので、入れかえて入れる
+                SetText("Txt_original2", page.original1Text);
+                SetText("Txt_original1", page.original2Text);
 
                 Text infoText = FindText("Txt_Information");
                 if (infoText != null && !string.IsNullOrEmpty(page.information)) infoText.text = page.information;
@@ -346,6 +359,14 @@ public class TreasureBookUI : MonoBehaviour
     private void OnDestroy()
     {
         if (previewTexture != null) previewTexture.Release();
+    }
+
+    //図鑑の中から、名前で文字を探して書き込む（空のときはそのまま）
+    private void SetText(string objectName, string value)
+    {
+        if (string.IsNullOrEmpty(value)) return;
+        Text text = FindText(objectName);
+        if (text != null) text.text = value;
     }
 
     //図鑑の中から、名前で文字を探す
