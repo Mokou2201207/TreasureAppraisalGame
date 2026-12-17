@@ -21,6 +21,7 @@ public class KeyHintUI : MonoBehaviour
     [SerializeField] private Sprite tabKeyIcon;
     [SerializeField] private Sprite qKeyIcon;
     [SerializeField] private Sprite escKeyIcon;
+    [SerializeField] private Sprite bKeyIcon;     // 図鑑（Sprite/keys/Key_B）
 
     [Header("カーソルの先を調べる距離（PlayerLookが見つからないときに使う）")]
     [SerializeField] private float lookDistance = 2f;
@@ -74,6 +75,9 @@ public class KeyHintUI : MonoBehaviour
 
         // お店（店員さんの商品）を開いている
         if (ShopkeeperShop.IsShopOpenNow) return "ShopOpen";
+
+        // お宝の図鑑
+        if (TreasureBookUI.IsBookOpenNow) return TreasureBookUI.IsLookingTreasureNow ? "BookLook" : "BookOpen";
 
         if (inventoryUI == null) inventoryUI = FindObjectOfType<InventoryUI>();
         if (inventoryUI != null && inventoryUI.IsOpen) return "Inventory";
@@ -327,6 +331,7 @@ public class KeyHintUI : MonoBehaviour
                 AddRow("回す（ドラッグ）", leftClickIcon);
                 AddRow("拡大・縮小", wheelIcon);
                 AddRow("向きを戻す", rKeyIcon);
+                AddRow("図鑑を開く", bKeyIcon);
                 AddRow("お客さんの話を聞く", qKeyIcon);
                 AddRow("鑑定を終える", rightClickIcon);
                 break;
@@ -334,6 +339,7 @@ public class KeyHintUI : MonoBehaviour
                 AddRow("回す（ドラッグ）", leftClickIcon);
                 AddRow("拡大・縮小", wheelIcon);
                 AddRow("向きを戻す", rKeyIcon);
+                AddRow("図鑑を開く", bKeyIcon);
                 AddRow("話を閉じる", qKeyIcon);
                 AddRow("鑑定を終える", rightClickIcon);
                 break;
@@ -398,6 +404,15 @@ public class KeyHintUI : MonoBehaviour
                 break;
             case "ResultOpen":
                 AddRow("受け取る", leftClickIcon);
+                break;
+            case "BookOpen":
+                AddRow("ボタンを押す", leftClickIcon);
+                AddRow("図鑑を閉じる", bKeyIcon);
+                break;
+            case "BookLook":
+                AddRow("お宝を回す（ドラッグ）", leftClickIcon);
+                AddRow("拡大・縮小", wheelIcon);
+                AddRow("図鑑を閉じる", bKeyIcon);
                 break;
             case "BoardOpen":
                 AddRow("閉じる", escKeyIcon);

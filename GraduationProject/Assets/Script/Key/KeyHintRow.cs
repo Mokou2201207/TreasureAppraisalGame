@@ -21,6 +21,8 @@ public class KeyHintRow : MonoBehaviour
         if (keyImage != null)
         {
             keyImage.sprite = icon;
+            // アイコンが入っていないときは、白い四角を出さずに隠す
+            keyImage.enabled = icon != null;
             // アイコンを元の大きさにする（キーごとに幅が違うため）
             keyImage.SetNativeSize();
         }
