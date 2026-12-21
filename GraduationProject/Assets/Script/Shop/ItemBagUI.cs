@@ -145,7 +145,7 @@ public class ItemBagUI : MonoBehaviour
     {
         Init();
 
-        if (Input.GetKeyDown(openKey))
+        if (Input.GetKeyDown(openKey) && !TutorialMasage.IsOpenNow)   // チュートリアルの確認を出している間は開かない
         {
             if (IsBagOpenNow) Close();
             else if (CanOpen()) Open();
@@ -345,6 +345,9 @@ public class ItemBagUI : MonoBehaviour
         if (AuctionResultUI.Instance != null && AuctionResultUI.Instance.IsOpen) return false;
         if (ShopkeeperShop.IsShopOpenNow) return false;
         if (TreasureBookUI.IsBookOpenNow) return false;
+        // インベントリ（TAB）を開いている間は開かない
+        InventoryUI inventory = FindObjectOfType<InventoryUI>();
+        if (inventory != null && inventory.IsOpen) return false;
         return true;
     }
 

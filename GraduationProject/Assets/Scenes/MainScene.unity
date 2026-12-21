@@ -271,6 +271,11 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: fac5062008385e3428fe3eaed3ccee0e, type: 3}
     - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
         type: 3}
+      propertyPath: debugOpen
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060255287228759402, guid: 799aad07603a4ce4a973afa4f068e98b,
+        type: 3}
       propertyPath: lookPanel
       value: 
       objectReference: {fileID: 360175217}
@@ -5261,7 +5266,7 @@ MonoBehaviour:
   timeText: {fileID: 179136496}
   startHour: 8
   endHour: 21
-  minutesPerSecond: 40
+  minutesPerSecond: 2.5
   sunLight: {fileID: 748500531}
   nightTint: {r: 0.15, g: 0.17, b: 0.25, a: 1}
   nightExposure: 0.3

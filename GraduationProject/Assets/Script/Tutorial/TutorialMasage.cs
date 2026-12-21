@@ -29,6 +29,14 @@ public class TutorialMasage : MonoBehaviour
     //メッセージを表示にしているか
     private bool isOpen = true;
 
+    //メッセージを出しているか（出している間は、ESC・C・TAB などほかのキーを効かなくする）※AI追加
+    public static bool IsOpenNow { get; private set; }
+
+    private void OnDisable()
+    {
+        IsOpenNow = false;
+    }
+
     [Header("ふわっと出る・消える時間（秒）※AI担当"), SerializeField]
     private float fadeTime = 0.35f;
     [Header("出るときの最初の大きさ（1が普通の大きさ）"), SerializeField]
@@ -116,6 +124,7 @@ public class TutorialMasage : MonoBehaviour
 
         //オープンに設定
         isOpen = true;
+        IsOpenNow = true;
         StartText();
 
         //ふわっと出す
@@ -284,6 +293,7 @@ public class TutorialMasage : MonoBehaviour
         yield return Fade(false);
 
         isOpen = false;
+        IsOpenNow = false;
 
         //カーソルを真ん中に固定して消し、視点と移動を戻す
         Cursor.lockState = CursorLockMode.Locked;

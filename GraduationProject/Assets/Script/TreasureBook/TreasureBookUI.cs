@@ -117,7 +117,7 @@ public class TreasureBookUI : MonoBehaviour
     private void Update()
     {
         //BKeyを押したら本を開くか閉じる※デバック用の設定あり
-        if (Input.GetKeyDown(KeyCode.B)&&(inspectionManager.IsInspecting || debugOpen))
+        if (Input.GetKeyDown(KeyCode.B)&&(inspectionManager.IsInspecting || debugOpen)&&!TutorialMasage.IsOpenNow)
         {
             if (!isBookOpen)
             {

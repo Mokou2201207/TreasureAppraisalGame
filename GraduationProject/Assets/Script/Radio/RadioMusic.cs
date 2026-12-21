@@ -110,6 +110,8 @@ public class RadioMusic : MonoBehaviour
 
         if (Input.GetKeyDown(powerKey))
         {
+            // チュートリアルの確認（歓迎の言葉）を出している間は操作しない
+            if (TutorialMasage.IsOpenNow) return;
             TogglePower();
         }
         else if (isPowerOn && Input.GetMouseButtonDown(0))

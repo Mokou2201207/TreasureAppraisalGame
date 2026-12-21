@@ -39,6 +39,10 @@ public class InventoryUI : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Tab))
         {
+            // チュートリアルの確認（歓迎の言葉）を出している間は開けない
+            if (TutorialMasage.IsOpenNow) return;
+            // カードのバッグ（C）を開いている間は開けない
+            if (ItemBagUI.IsBagOpenNow) return;
             // 鑑定中と交渉中はインベントリを開けない
             if (InspectionManager.Instance != null && InspectionManager.Instance.IsInspecting) return;
             if (NegotiationManager.Instance != null && NegotiationManager.Instance.IsNegotiating) return;

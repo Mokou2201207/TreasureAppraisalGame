@@ -44,6 +44,8 @@ public class SettingManager : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
+            //チュートリアルの確認（歓迎の言葉）を出している間は、設定画面を開かない
+            if (TutorialMasage.IsOpenNow) return;
             // 掲示板を閉じるためのEscでは、設定画面を開かない
             if (AuctionBoardUI.Instance != null && AuctionBoardUI.Instance.BlockEscape) return;
             if (ShopkeeperShop.IsShopOpenNow || ShopkeeperShop.BlockEscape || ShopkeeperShop.JustClosed) return; if (ItemBagUI.IsBagOpenNow || ItemBagUI.BlockEscape) return;
